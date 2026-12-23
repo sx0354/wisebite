@@ -149,9 +149,10 @@ for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
 }
 if (!uploaded) fail("代码上传失败，请检查 tcb 登录态与网络后重试，或按部署方案 7.4 失败处理改用 MCP updateFunctionCode。");
 
-// 轮询函数状态至 Active
+// 轮询函数状态至 Active（每次真实等待 15 秒；Windows 下不要用 cmd timeout，非交互环境会立即返回）
 const MAX_POLLS = 40;
 const POLL_INTERVAL_MS = 15000;
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 let active = false;
 for (let i = 1; i <= MAX_POLLS; i++) {
   const r = run("tcb", ["fn", "detail", AGENT_FN, "--json"]);
@@ -161,7 +162,7 @@ for (let i = 1; i <= MAX_POLLS; i++) {
   log(`轮询 ${i}/${MAX_POLLS}：Status=${status}${reasons.length ? " | " + JSON.stringify(reasons) : ""}`);
   if (status === "Active" && (!reasons || reasons.length === 0)) { active = true; break; }
   if (status === "UpdateFailed") break;
-  if (i < MAX_POLLS) spawnSync(process.platform === "win32" ? "cmd" : "sleep", process.platform === "win32" ? ["/c", "timeout /t 15 /nobreak >nul"] : ["15"], { shell: false, stdio: "ignore" });
+  if (i < MAX_POLLS) sleepSync(POLL_INTERVAL_MS);
 }
 if (!active) fail("agt 函数未转为 Active（可能 UpdateFailed），请按部署方案 7.4 失败处理重试。");
 
