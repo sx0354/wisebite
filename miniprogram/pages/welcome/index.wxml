@@ -15,12 +15,12 @@
     </view>
 
     <view class="w-actions">
-      <button class="w-btn primary" loading="{{busy}}" bindtap="onCreate">创建家庭</button>
-      <button class="w-btn ghost" bindtap="onOpenJoin">加入家庭</button>
+      <button class="w-btn primary" loading="{{busy}}" bindtap="onCreate"><text>创建家庭</text></button>
+      <button class="w-btn ghost" bindtap="onOpenJoin"><text>加入家庭</text></button>
     </view>
   </block>
 
-  <view class="w-tip">创建家庭将自动生成专属家庭 ID，无需填写任何资料</view>
+  <view class="w-tip">思想元素，构建有温度的智能世界</view>
 
   <!-- 加入家庭：输入家庭 ID 或扫码 -->
   <view wx:if="{{showJoin}}" class="mask" bindtap="onCloseJoin">

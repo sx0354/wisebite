@@ -39,8 +39,10 @@ router.post("/v1/family/bootstrap", async (req, res) => {
   const { data } = await db.from("members").select("family_id").eq("openid", openid).limit(1);
   if (data?.length) return ok(res, { family_id: data[0].family_id, existed: true });
   const family_code = "JT" + genCode(6);
-  const { data: family_id, error } = await db.rpc("bootstrap_family", { p_openid: openid, p_family_code: family_code });
+  const { data: boot, error } = await db.rpc("bootstrap_family", { p_openid: openid, p_family_code: family_code });
   if (error) return err(res, "BOOTSTRAP_FAILED", error.message, 500);
+  const family_id = boot?.family_id || boot;
+  if (!family_id) return err(res, "BOOTSTRAP_FAILED", "创建家庭失败，请重试", 500);
   return ok(res, { family_id, existed: false });
 });
 

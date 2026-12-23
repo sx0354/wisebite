@@ -43,8 +43,10 @@ async function route(path, method, body, query, openid) {
       const { data: f } = await db.from("families").select("family_code").eq("id", exist[0].family_id).limit(1);
       return { family_id: exist[0].family_id, family_code: f?.[0]?.family_code || null, existed: true };
     }
-    const { data: fid, error } = await db.rpc("bootstrap_family", { p_openid: openid, p_family_code: "JT" + genCode(6) });
+    const { data: boot, error } = await db.rpc("bootstrap_family", { p_openid: openid, p_family_code: "JT" + genCode(6) });
     if (error) throw Object.assign(new Error(error.message), { code: "BOOTSTRAP_FAILED", status: 500 });
+    const fid = boot?.family_id || boot;
+    if (!fid) throw Object.assign(new Error("创建家庭失败，请重试"), { code: "BOOTSTRAP_FAILED", status: 500 });
     const { data: nf } = await db.from("families").select("family_code").eq("id", fid).limit(1);
     return { family_id: fid, family_code: nf?.[0]?.family_code || null, existed: false };
   }

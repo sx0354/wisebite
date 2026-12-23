@@ -5,7 +5,7 @@
 .w-slogan { margin-top: 16rpx; font-size: 26rpx; color: #8d8d8d; }
 .w-loading { margin-top: 160rpx; text-align: center; color: #9b9b9b; font-size: 26rpx; }
 .w-actions { margin-top: 150rpx; display: flex; flex-direction: column; gap: 28rpx; }
-.w-btn { width: 100%; height: 104rpx; line-height: 104rpx; border-radius: 52rpx; font-size: 34rpx; font-weight: 600; border: none; }
+.w-btn { width: 100%; height: 104rpx; margin: 0; padding: 0; border-radius: 52rpx; font-size: 34rpx; font-weight: 600; line-height: 1; border: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .w-btn::after { border: none; }
 .w-btn.primary { background: #2bb673; color: #ffffff; box-shadow: 0 12rpx 30rpx rgba(43, 182, 115, 0.24); }
 .w-btn.ghost { background: #ffffff; color: #1c8f66; border: 2rpx solid #bfe7d5; box-sizing: border-box; }

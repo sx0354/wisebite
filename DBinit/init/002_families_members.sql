@@ -98,10 +98,12 @@ create index if not exists idx_join_requests_family on public.join_requests(fami
 
 
 -- 首启 bootstrap：单函数事务内建 家庭 + owner 成员 + 规则壳；openid 已存在则直接返回其 family_id
-create or replace function public.bootstrap_family(p_openid text, p_family_code text default null)
-returns uuid
+-- 返回 jsonb（{"family_id": "..."}）：CloudBase PostgreSQL 网关 rpc 对 uuid 标量返回无法解析，统一用 jsonb 对象
+drop function if exists public.bootstrap_family(text, text);
+create function public.bootstrap_family(p_openid text, p_family_code text default null)
+returns jsonb
 language plpgsql
-as 210
+as $$
 declare
   v_family_id uuid;
   v_code text := coalesce(nullif(p_family_code, ''), 'JT' || upper(substr(md5(random()::text), 1, 6)));
@@ -112,7 +114,7 @@ begin
   order by m.created_at
   limit 1;
   if v_family_id is not null then
-    return v_family_id;
+    return jsonb_build_object('family_id', v_family_id);
   end if;
 
   insert into public.families (family_code, creator_openid, family_name)
@@ -126,12 +128,12 @@ begin
   values (v_family_id, null, 1, '[]'::jsonb, '[]'::jsonb, '{}'::jsonb, '{}'::jsonb, 'shell')
   on conflict (family_id, version) do nothing;
 
-  return v_family_id;
+  return jsonb_build_object('family_id', v_family_id);
 exception when unique_violation then
   select m.family_id into v_family_id from public.members m
   where m.openid = p_openid and m.deleted_at is null limit 1;
-  return v_family_id;
+  return jsonb_build_object('family_id', v_family_id);
 end;
-210;
+$$;
 
 commit;
