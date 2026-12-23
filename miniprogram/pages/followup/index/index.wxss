@@ -1,0 +1,10 @@
+.query-card { padding: 20rpx 22rpx; }
+.query-row { display: flex; align-items: center; background: #f7f4ee; border-radius: 40rpx; padding: 6rpx 12rpx 6rpx 26rpx; }
+.query-ipt { flex: 1; height: 60rpx; font-size: 26rpx; color: #222; }
+.query-voice { width: 56rpx; height: 56rpx; border-radius: 50%; background: #2bb673; display: flex; align-items: center; justify-content: center; }
+.query-voice image { width: 34rpx; height: 34rpx; }
+.chips { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.chip { font-size: 22rpx; color: #1c8f66; background: #eaf8f2; padding: 10rpx 22rpx; border-radius: 30rpx; }
+.record .h { font-size: 28rpx; }
+.btns { display: flex; gap: 16rpx; margin-top: 18rpx; }
+.week-item { border-left: 6rpx solid #bfe7d5; }

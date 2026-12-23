@@ -1,0 +1,101 @@
+<view class="page tab-page">
+  <view class="brandbar">
+    <view class="brand-logo">知</view>
+    <view class="brand-text">
+      <view class="brand-name">我的档案</view>
+      <view class="brand-sub">{{family.family_name || '我的家'}} · 共 {{members.length}} 位成员</view>
+    </view>
+    <view class="ai-flag">规则 v{{rules.version || '1'}}</view>
+  </view>
+
+  <!-- 成员切换标签 -->
+  <scroll-view scroll-x class="member-tabs">
+    <view wx:for="{{members}}" wx:key="id" class="mtab {{activeIndex === index ? 'on' : ''}}" data-i="{{index}}" bindtap="switchMember">{{item.alias || '成员'+(index+1)}}</view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <block wx:else>
+    <!-- 个人概览卡 -->
+    <view class="card profile-top">
+      <view class="row">
+        <view class="avatar">{{activeMember.alias ? activeMember.alias.slice(0,1) : '我'}}</view>
+        <view class="pinfo">
+          <view class="h">{{activeMember.alias || '家庭成员'}} <text class="tag">{{activeMember.role || '成员'}}</text></view>
+          <view class="meta">{{activeMember.gender || '未填'}} · {{activeMember.birth_year || '----'}}年生 · {{activeMember.native_place || '籍贯未填'}}</view>
+          <view class="photo-btns">
+            <button class="btn-mini" bindtap="openEdit">补充身体信息</button>
+            <button class="btn-mini" bindtap="changePhoto">换照片</button>
+          </view>
+        </view>
+      </view>
+      <view class="divider"></view>
+      <view class="metrics">
+        <view class="metric"><view class="mv">{{activeMember.height_cm || '--'}}</view><view class="ml">身高 cm</view></view>
+        <view class="metric"><view class="mv">{{activeMember.weight_kg || '--'}}</view><view class="ml">体重 kg</view></view>
+        <view class="metric"><view class="mv">{{activeMember.bmi || '--'}}</view><view class="ml">BMI</view></view>
+      </view>
+    </view>
+
+    <view class="card row-between">
+      <view><view class="h2">我的指标对家庭成员可见</view><view class="meta">关闭后监护人仅见任务状态</view></view>
+      <switch checked="{{visible}}" bindchange="onVisible" color="#2bb673" />
+    </view>
+
+    <view class="section-title">健康与偏好档案</view>
+    <view class="card">
+      <view class="row-between"><view class="h2">个人标注 · 疾病禁忌</view><text class="tag tag-warn">硬约束</text></view>
+      <view wx:for="{{rules.hard_check_items}}" wx:key="check_code" class="meta">· {{item.check_code}}</view>
+      <view wx:if="{{!rules.hard_check_items.length}}" class="meta">暂无硬性禁忌</view>
+      <view class="divider"></view>
+      <view class="row-between"><view class="h2">出生地 · 主食与口味偏好</view><text class="tag tag-soft">软偏好</text></view>
+      <view class="meta">籍贯 {{activeMember.native_place || '未填'}} · 主食偏好 {{activeMember.staple_pref || '未填'}}</view>
+    </view>
+
+    <view class="section-title">日常测量记录</view>
+    <view class="card row-between card-tap" bindtap="goFamily"><view class="h2">家庭管理与成员邀请</view><view class="arrow">›</view></view>
+    <view wx:if="{{region}}" class="card"><view class="h2">地域画像 · {{region.region_code}}</view></view>
+    <view class="disclaimer">营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准</view>
+  </block>
+
+  <!-- 身体信息采集 / 建档表单（首页引导直达） -->
+  <view wx:if="{{showEdit}}" class="mask" bindtap="closeEdit">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view class="sheet-title">补充身体信息</view>
+        <view class="sheet-close" bindtap="closeEdit">×</view>
+      </view>
+      <view class="sheet-tip">填写后 AI 会按您的身体情况配餐；档案仅您与家人可见，可随时关闭可见性。</view>
+      <view class="field">
+        <view class="fl">称呼</view>
+        <input class="fi" data-field="alias" value="{{form.alias}}" bindinput="onFormInput" placeholder="如：爸爸 / 妈妈 / 我" />
+      </view>
+      <view class="field">
+        <view class="fl">性别</view>
+        <picker class="fi" mode="selector" range="{{genders}}" value="{{form.genderIndex}}" bindchange="onGender">
+          <view class="picker-val">{{genders[form.genderIndex] || '未填'}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="fl">出生年份</view>
+        <input class="fi" type="number" maxlength="4" data-field="birth_year" value="{{form.birth_year}}" bindinput="onFormInput" placeholder="如 1978" />
+      </view>
+      <view class="field">
+        <view class="fl">身高 cm</view>
+        <input class="fi" type="digit" data-field="height_cm" value="{{form.height_cm}}" bindinput="onFormInput" placeholder="如 170" />
+      </view>
+      <view class="field">
+        <view class="fl">体重 kg</view>
+        <input class="fi" type="digit" data-field="weight_kg" value="{{form.weight_kg}}" bindinput="onFormInput" placeholder="如 65" />
+      </view>
+      <view class="field">
+        <view class="fl">籍贯</view>
+        <input class="fi" data-field="native_place" value="{{form.native_place}}" bindinput="onFormInput" placeholder="如 广东汕头" />
+      </view>
+      <view class="field">
+        <view class="fl">主食偏好</view>
+        <input class="fi" data-field="staple_pref" value="{{form.staple_pref}}" bindinput="onFormInput" placeholder="如 米饭 / 面食" />
+      </view>
+      <button class="btn-green save-btn" bindtap="saveEdit">保存档案</button>
+    </view>
+  </view>
+</view>

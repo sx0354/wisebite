@@ -1,0 +1,29 @@
+.welcome { min-height: 100vh; box-sizing: border-box; padding: 0 44rpx; background: #faf6ef; display: flex; flex-direction: column; }
+.w-top { padding-top: 200rpx; display: flex; flex-direction: column; align-items: center; }
+.w-logo { width: 132rpx; height: 132rpx; border-radius: 50%; background: #2bb673; color: #fff; font-size: 62rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 14rpx 36rpx rgba(43, 182, 115, 0.25); }
+.w-name { margin-top: 34rpx; font-size: 42rpx; font-weight: 700; color: #1a1a1a; letter-spacing: 1rpx; }
+.w-slogan { margin-top: 16rpx; font-size: 26rpx; color: #8d8d8d; }
+.w-loading { margin-top: 160rpx; text-align: center; color: #9b9b9b; font-size: 26rpx; }
+.w-actions { margin-top: 150rpx; display: flex; flex-direction: column; gap: 28rpx; }
+.w-btn { width: 100%; height: 104rpx; line-height: 104rpx; border-radius: 52rpx; font-size: 34rpx; font-weight: 600; border: none; }
+.w-btn::after { border: none; }
+.w-btn.primary { background: #2bb673; color: #ffffff; box-shadow: 0 12rpx 30rpx rgba(43, 182, 115, 0.24); }
+.w-btn.ghost { background: #ffffff; color: #1c8f66; border: 2rpx solid #bfe7d5; box-sizing: border-box; }
+.w-tip { margin-top: auto; padding: 48rpx 0 calc(56rpx + env(safe-area-inset-bottom)); text-align: center; font-size: 22rpx; color: #a5a5a5; }
+
+.pending-card { margin-top: 80rpx; background: #ffffff; border-radius: 28rpx; padding: 32rpx 30rpx; box-shadow: 0 6rpx 22rpx rgba(43, 182, 115, 0.08); }
+.pending-title { font-size: 32rpx; font-weight: 700; color: #1f1f1f; }
+.pending-text { margin-top: 14rpx; font-size: 24rpx; color: #777777; line-height: 1.7; }
+.pending-btn { margin-top: 24rpx; width: 100%; }
+
+.mask { position: fixed; inset: 0; background: rgba(20, 26, 22, 0.45); z-index: 99; display: flex; align-items: flex-end; }
+.join-panel { width: 100%; box-sizing: border-box; background: #faf6ef; border-radius: 36rpx 36rpx 0 0; padding: 32rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); }
+.join-head { display: flex; align-items: center; justify-content: space-between; }
+.join-title { font-size: 34rpx; font-weight: 700; color: #1a1a1a; }
+.join-close { font-size: 48rpx; line-height: 1; color: #9b9b9b; padding: 0 10rpx; }
+.join-tip { margin-top: 14rpx; font-size: 24rpx; color: #8d8d8d; line-height: 1.6; }
+.join-row { margin-top: 26rpx; display: flex; align-items: center; gap: 16rpx; background: #ffffff; border-radius: 24rpx; padding: 10rpx 14rpx 10rpx 26rpx; }
+.join-input { flex: 1; height: 76rpx; font-size: 30rpx; color: #222222; }
+.join-scan { width: 76rpx; height: 76rpx; border-radius: 50%; background: #eaf8f2; display: flex; align-items: center; justify-content: center; }
+.join-scan image { width: 40rpx; height: 40rpx; }
+.join-submit { margin-top: 28rpx; width: 100%; }

@@ -1,0 +1,49 @@
+/* 知食AI管家 全局视觉：暖米色底 + 绿色主题 + 白色圆角卡片（PRD 第 9 章原型） */
+page {
+  background: #faf6ef;
+  color: #222222;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  -webkit-font-smoothing: antialiased;
+}
+.page { min-height: 100vh; box-sizing: border-box; background: #faf6ef; }
+/* 带悬浮一级导航的 Tab 页：底部留白，避免内容被悬浮导航遮挡 */
+.tab-page { padding-bottom: calc(170rpx + env(safe-area-inset-bottom)); }
+
+/* 顶部品牌栏 */
+.brandbar { display: flex; align-items: center; padding: 16rpx 26rpx 12rpx; }
+.brand-logo { width: 52rpx; height: 52rpx; border-radius: 50%; background: #2bb673; color: #fff; font-size: 26rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brand-text { margin-left: 14rpx; }
+.brand-name { font-size: 28rpx; font-weight: 600; color: #1f1f1f; line-height: 1.3; }
+.brand-sub { font-size: 20rpx; color: #9b9b9b; margin-top: 2rpx; }
+.ai-flag { margin-left: auto; display: flex; align-items: center; font-size: 20rpx; color: #8e8e8e; white-space: nowrap; }
+.ai-flag image { width: 20rpx; height: 20rpx; margin-right: 6rpx; }
+
+/* 通用卡片 */
+.card { background: #fff; border-radius: 22rpx; padding: 24rpx 26rpx; margin: 0 24rpx 18rpx; box-shadow: 0 4rpx 18rpx rgba(43, 182, 115, 0.05); }
+.card-tap { transition: transform .15s ease; }
+.card-tap:active { transform: scale(.985); }
+.h { font-size: 30rpx; font-weight: 600; color: #1f1f1f; line-height: 1.4; }
+.h2 { font-size: 26rpx; font-weight: 600; color: #1f1f1f; line-height: 1.4; }
+.meta { font-size: 22rpx; color: #8b8b8b; line-height: 1.65; margin-top: 6rpx; }
+.sub { font-size: 22rpx; color: #9b9b9b; margin-top: 6rpx; }
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.divider { height: 1rpx; background: #f0ece5; margin: 18rpx 0; }
+.arrow { color: #b5b5b5; font-size: 32rpx; }
+
+/* 标签与按钮 */
+.tag { display: inline-block; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; background: #e6f7f0; color: #1c8f66; margin-left: 10rpx; vertical-align: middle; }
+.tag-warn { background: #fff2e6; color: #d47a2a; }
+.tag-soft { background: #eef4ff; color: #5478b8; }
+.btn-green { display: inline-flex; align-items: center; justify-content: center; background: #2bb673; color: #fff; font-size: 26rpx; font-weight: 600; border-radius: 40rpx; padding: 0 32rpx; height: 72rpx; line-height: 72rpx; border: none; }
+.btn-green::after { border: none; }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: #eaf8f2; color: #1c8f66; font-size: 24rpx; border-radius: 36rpx; padding: 0 28rpx; height: 64rpx; line-height: 64rpx; border: none; }
+.btn-ghost::after { border: none; }
+.btn-mini { background: #eaf8f2; color: #1c8f66; font-size: 22rpx; border-radius: 28rpx; padding: 0 22rpx; height: 52rpx; line-height: 52rpx; border: none; }
+.btn-mini::after { border: none; }
+
+/* 提示与空态 */
+.loading, .empty { text-align: center; color: #9b9b9b; font-size: 24rpx; padding: 48rpx 24rpx; }
+.tip, .disclaimer { font-size: 20rpx; color: #a0a0a0; line-height: 1.6; padding: 8rpx 32rpx 24rpx; text-align: center; }
+.section-title { font-size: 26rpx; font-weight: 600; color: #1f1f1f; padding: 12rpx 30rpx 14rpx; }

@@ -1,0 +1,19 @@
+<view wx:if="{{card}}" class="menu-card">
+  <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 实时生成</view>
+  <view class="title">{{card.title}}</view>
+  <view class="summary">{{card.summary}}</view>
+  <view class="dishes">
+    <view wx:for="{{card.dishes}}" wx:key="name" class="dish">
+      <text class="name">{{item.name}}</text>
+      <text class="role">{{item.role}}</text>
+      <text class="kcal">{{item.kcal ? item.kcal+' kcal' : ''}}</text>
+    </view>
+  </view>
+  <view wx:if="{{card.nutrition_summary}}" class="nutri">合计约 {{card.nutrition_summary.kcal}} kcal · 估算误差 {{card.nutrition_summary.estimate_band}}</view>
+  <view wx:if="{{card.type === 'conflict' || card.type === 'fail_closed'}}" class="warn">{{card.message}}</view>
+  <view class="disclaimer">{{card.disclaimer || '营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准'}}</view>
+  <view class="actions">
+    <button class="btn-green" bindtap="onOpenMenu">查看详情</button>
+    <button class="btn-ghost" bindtap="onShoppingList">食材清单</button>
+  </view>
+</view>

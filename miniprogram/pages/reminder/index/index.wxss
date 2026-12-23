@@ -1,0 +1,1 @@
+.btns { display: flex; gap: 16rpx; margin-top: 18rpx; }

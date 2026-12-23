@@ -1,0 +1,66 @@
+<view class="page tab-page">
+  <view class="brandbar">
+    <view class="brand-logo">知</view>
+    <view class="brand-text">
+      <view class="brand-name">家庭管理</view>
+      <view class="brand-sub">邀请家人、共享健康档案与规则</view>
+    </view>
+    <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 生成内容</view>
+  </view>
+
+  <view class="card">
+    <view class="row-between"><view class="h">{{familyInfo.family_name || '我的家'}}</view><text class="tag">{{members.length}} / {{familyInfo.member_limit || 8}} 人</text></view>
+    <view class="divider"></view>
+    <view class="h2">家庭 ID</view>
+    <view class="row-between fid-row">
+      <text class="fid">{{familyCode || familyId}}</text>
+      <button class="btn-mini" bindtap="copyFamilyId">复制</button>
+    </view>
+    <view class="meta">用于邀请成员与客服定位，可一键复制</view>
+  </view>
+
+  <view class="card">
+    <view class="row-between"><view class="h2">邀请码与二维码</view><button class="btn-mini" bindtap="invite">刷新二维码</button></view>
+    <view wx:if="{{qr}}" class="qr-box">
+      <image wx:if="{{qrImg}}" class="qr-img" src="{{qrImg}}" mode="aspectFit" show-menu-by-longpress="{{true}}" />
+      <view wx:if="{{qrImg}}" class="meta qr-hint">长按二维码可保存或发送给微信好友</view>
+      <view class="code">{{qr.qr_token}}</view>
+      <view class="meta">有效期至 {{qr.expire_at}} · 刷新后旧码失效</view>
+      <view class="qr-btns">
+        <button class="btn-ghost" bindtap="copyCode">复制邀请码</button>
+        <button class="btn-green" bindtap="sendInviteQr">发送给微信好友</button>
+      </view>
+    </view>
+    <view wx:else class="meta">点击「刷新二维码」生成邀请二维码，可发送给家人扫码加入</view>
+    <view class="divider"></view>
+    <view class="row-between"><view class="h2">家庭初始化自检</view><button class="btn-mini" bindtap="selfCheck">开始自检</button></view>
+  </view>
+
+  <view wx:if="{{joinRequests.length}}" class="card">
+    <view class="h2">待审批加入申请</view>
+    <view wx:for="{{joinRequests}}" wx:key="id" class="jr-row">
+      <view class="jr-info">
+        <view class="h2">{{item.applicant_alias || '新成员申请'}}</view>
+        <view class="meta">{{item.join_method === 'qr' ? '扫码申请' : '家庭 ID 申请'}}</view>
+      </view>
+      <view class="jr-btns">
+        <button class="btn-mini" data-id="{{item.id}}" data-ok="1" bindtap="approve">同意</button>
+        <button class="btn-mini jr-reject" data-id="{{item.id}}" data-ok="0" bindtap="approve">拒绝</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">家庭成员</view>
+  <view wx:for="{{members}}" wx:key="id" class="card row-between">
+    <view class="row">
+      <view class="mini-avatar">{{item.alias ? item.alias.slice(0,1) : '成'}}</view>
+      <view><view class="h2">{{item.alias || '成员'+(index+1)}} <text class="tag">{{item.role || '成员'}}</text></view><view class="meta">{{item.gender || '未填'}} · {{item.birth_year || '----'}}年生</view></view>
+    </view>
+  </view>
+
+  <view class="card row-between card-tap" bindtap="join"><view class="h2">加入其他家庭</view><view class="arrow">›</view></view>
+  <view class="disclaimer">家庭积分与邀请入口持续完善中</view>
+
+  <!-- 离屏二维码画布：用于本地生成邀请二维码图片 -->
+  <canvas type="2d" id="inviteQr" class="qr-canvas"></canvas>
+</view>

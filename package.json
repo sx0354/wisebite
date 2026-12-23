@@ -1,0 +1,9 @@
+{
+  "name": "wisebite",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync:agent": "node scripts/sync-agent-runtime-deploy.cjs",
+    "deploy:agent": "node scripts/deploy-agent.cjs"
+  }
+}

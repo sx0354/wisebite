@@ -1,0 +1,4 @@
+{
+  "usingComponents": { "menu-card": "/components/menu-card/index" },
+  "navigationBarTitleText": "知食AI管家"
+}

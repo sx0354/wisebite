@@ -1,0 +1,21 @@
+.page { padding-bottom: 32rpx; }
+.tabs { display: flex; margin: 0 24rpx 18rpx; background: #fff; border-radius: 40rpx; padding: 8rpx; box-shadow: 0 4rpx 16rpx rgba(43,182,115,.05); }
+.tab { flex: 1; text-align: center; font-size: 26rpx; color: #8b8b8b; padding: 14rpx 0; border-radius: 32rpx; }
+.tab.on { background: #2bb673; color: #fff; font-weight: 600; }
+.hero-card { background: linear-gradient(135deg, #eaf9f2, #fff); }
+.ai-pill { display: inline-flex; align-items: center; gap: 6rpx; font-size: 20rpx; color: #1c8f66; background: #d8f3e7; padding: 6rpx 16rpx; border-radius: 24rpx; margin-bottom: 14rpx; }
+.ai-pill image { width: 20rpx; height: 20rpx; }
+.dish-title { font-size: 30rpx; font-weight: 600; }
+.ing, .step { font-size: 22rpx; color: #6b6b6b; line-height: 1.8; margin-top: 6rpx; }
+.nutri-grid { display: flex; margin: 18rpx 0 8rpx; }
+.nutri-item { flex: 1; text-align: center; }
+.nv { font-size: 28rpx; font-weight: 700; color: #1c8f66; }
+.nl { font-size: 20rpx; color: #9b9b9b; margin-top: 4rpx; }
+.actions { display: flex; flex-direction: column; gap: 14rpx; padding: 8rpx 24rpx 20rpx; }
+.views { display: flex; gap: 14rpx; padding: 0 24rpx 16rpx; }
+.chip { font-size: 24rpx; padding: 12rpx 28rpx; background: #fff; border-radius: 32rpx; color: #7b7b7b; }
+.chip.on { background: #2bb673; color: #fff; font-weight: 600; }
+.summary-card { background: #f0faf5; }
+.shop-row { display: flex; align-items: center; gap: 14rpx; padding: 18rpx 0; border-bottom: 1rpx solid #f2eee6; }
+.shop-name { flex: 1; font-size: 28rpx; font-weight: 500; }
+.shop-amt { font-size: 24rpx; color: #d47a2a; }

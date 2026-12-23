@@ -1,0 +1,14 @@
+.fid-row { margin: 14rpx 0 6rpx; }
+.fid { font-size: 30rpx; font-weight: 600; color: #1c8f66; letter-spacing: 2rpx; }
+.qr-box { margin-top: 18rpx; padding: 20rpx; background: #f9f6f0; border-radius: 16rpx; text-align: center; }
+.qr-img { width: 360rpx; height: 360rpx; display: block; margin: 6rpx auto 10rpx; border-radius: 16rpx; background: #ffffff; }
+.qr-hint { margin-bottom: 10rpx; }
+.code { font-size: 30rpx; font-weight: 700; color: #1c8f66; letter-spacing: 4rpx; margin-bottom: 8rpx; }
+.qr-btns { display: flex; gap: 16rpx; margin-top: 18rpx; }
+.qr-btns button { flex: 1; }
+.qr-canvas { position: fixed; left: -2000px; top: -2000px; width: 400px; height: 400px; opacity: 0; pointer-events: none; }
+.mini-avatar { width: 68rpx; height: 68rpx; border-radius: 50%; background: #e6f7f0; color: #1c8f66; font-size: 28rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; }
+.jr-row { display: flex; align-items: center; justify-content: space-between; padding-top: 18rpx; margin-top: 18rpx; border-top: 1rpx solid #f0ece5; }
+.jr-info { flex: 1; min-width: 0; }
+.jr-btns { display: flex; gap: 12rpx; flex-shrink: 0; }
+.jr-reject { background: #f3f3f3; color: #888888; }

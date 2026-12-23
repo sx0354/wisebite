@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/welcome/index",
+    "pages/chat/index",
+    "pages/menu/detail",
+    "pages/profile/index/index",
+    "pages/followup/index/index",
+    "pages/reminder/index/index",
+    "pages/push-settings/index/index",
+    "pages/takeout/index/index",
+    "pages/family/index/index",
+    "pages/settings/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "知食·今天吃什么",
+    "navigationBarBackgroundColor": "#faf6ef",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#faf6ef"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9a9a9a",
+    "selectedColor": "#1fa572",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/chat/index", "text": "对话" },
+      { "pagePath": "pages/followup/index/index", "text": "记录" },
+      { "pagePath": "pages/profile/index/index", "text": "档案" },
+      { "pagePath": "pages/family/index/index", "text": "家庭" }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,10 @@
+{
+  "envId": "env-d2gnfannv88df6587",
+  "functions": [
+    { "name": "agent-runtime", "dir": "agent-runtime", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 512, "timeout": 120, "installDependency": false, "ignore": ["**/*.d.ts", "**/*.map", "**/test/**", "**/tests/**", "**/__tests__/**", "**/docs/**", "**/examples/**", "**/benchmarks/**", "**/*.md", "**/README*", "**/CHANGELOG*", "**/LICENSE*", "**/.cache/**"] },
+    { "name": "auth", "dir": "cloudfunctions/auth", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 20, "installDependency": false },
+    { "name": "scheduler", "dir": "cloudfunctions/scheduler", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false },
+    { "name": "admin", "dir": "cloudfunctions/admin", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false },
+    { "name": "api", "dir": "cloudfunctions/api", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false }
+  ]
+}

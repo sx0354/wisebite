@@ -1,0 +1,9 @@
+#!/bin/bash
+export PORT=9000
+if [ -x /var/lang/node22/bin/node ]; then
+  exec /var/lang/node22/bin/node bootstrap.js
+elif [ -x /var/lang/node20/bin/node ]; then
+  exec /var/lang/node20/bin/node bootstrap.js
+else
+  exec node bootstrap.js
+fi

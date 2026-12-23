@@ -1,0 +1,40 @@
+<view class="welcome">
+  <view class="w-top">
+    <view class="w-logo">知</view>
+    <view class="w-name">知食 · AI健康管家</view>
+    <view class="w-slogan">健康饮食，一句话就办</view>
+  </view>
+
+  <view wx:if="{{checking}}" class="w-loading">正在准备…</view>
+
+  <block wx:else>
+    <view wx:if="{{pending}}" class="pending-card">
+      <view class="pending-title">加入申请已提交</view>
+      <view class="pending-text">{{pending}}</view>
+      <button class="btn-ghost pending-btn" bindtap="onRefresh">刷新审批状态</button>
+    </view>
+
+    <view class="w-actions">
+      <button class="w-btn primary" loading="{{busy}}" bindtap="onCreate">创建家庭</button>
+      <button class="w-btn ghost" bindtap="onOpenJoin">加入家庭</button>
+    </view>
+  </block>
+
+  <view class="w-tip">创建家庭将自动生成专属家庭 ID，无需填写任何资料</view>
+
+  <!-- 加入家庭：输入家庭 ID 或扫码 -->
+  <view wx:if="{{showJoin}}" class="mask" bindtap="onCloseJoin">
+    <view class="join-panel" catchtap="noop">
+      <view class="join-head">
+        <view class="join-title">加入家庭</view>
+        <view class="join-close" bindtap="onCloseJoin">×</view>
+      </view>
+      <view class="join-tip">输入家庭 ID，或扫描家人发来的邀请二维码，提交后由家庭管理员审批。</view>
+      <view class="join-row">
+        <input class="join-input" value="{{joinCode}}" bindinput="onJoinInput" placeholder="家庭 ID / 邀请码" confirm-type="done" bindconfirm="onJoinSubmit" />
+        <view class="join-scan" bindtap="onScan"><image src="/assets/icons/camera.png" mode="aspectFit" /></view>
+      </view>
+      <button class="btn-green join-submit" loading="{{busy}}" bindtap="onJoinSubmit">提交加入申请</button>
+    </view>
+  </view>
+</view>

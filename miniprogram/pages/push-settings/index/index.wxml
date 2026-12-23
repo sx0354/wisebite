@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="brandbar">
+    <view class="brand-logo">知</view>
+    <view class="brand-text"><view class="brand-name">次日菜谱推送</view><view class="brand-sub">每天定时推送次日菜谱与食材清单</view></view>
+    <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 生成内容</view>
+  </view>
+  <view class="card row-between"><view><view class="h">开启推送</view><view class="meta">每天定时推送次日菜谱与食材清单入口</view></view><switch checked="{{enabled}}" bindchange="onToggle" color="#2bb673"/></view>
+  <view class="card row-between"><view class="h">推送时间</view><picker mode="time" value="{{pushTime}}" bindchange="onTime"><view class="pkv">{{pushTime}}</view></picker></view>
+  <view class="card"><view class="h">连续接收状态</view><view class="meta">{{alwaysKept ? "已开启「总是保持以上选择」：日常使用小程序即可自动累积推送额度，无需每天手动授权" : "未开启「总是保持」：每次授权仅能推送一条，需每天手动授权。开启推送时请在弹窗中勾选「总是保持以上选择」"}}</view></view>
+  <view class="card"><view class="h">可推送额度</view><view class="meta">当前剩余 {{quota}} 条（每推送一条减 1，每次授权加 1）</view></view>
+  <view class="tip">微信对餐饮类小程序仅提供「一次性订阅」：一次授权可推送一条。勾选「总是保持」后，您每次打开小程序对话、查看菜谱时会在后台静默补充额度，不弹窗打扰，从而近乎每天都能收到采购提醒。</view>
+</view>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>知食AI管家 · PRD 原型界面渲染预览</title>
+<style>
+  :root { --bg:#faf6ef; --green:#2bb673; --green-dark:#1c8f66; --green-soft:#e6f7f0; --ink:#222; --muted:#8b8b8b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eef1f0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); padding:28px; }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .lead { color:#667; font-size:13px; margin:0 0 24px; }
+  .grid { display:flex; flex-wrap:wrap; gap:26px; align-items:flex-start; }
+  .col { width:318px; }
+  .caption { font-size:13px; font-weight:600; color:#344; margin:0 0 10px; }
+  .phone { width:318px; height:660px; background:var(--bg); border-radius:36px; box-shadow:0 12px 36px rgba(0,0,0,.14); border:8px solid #1d1f22; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+  .status { height:24px; padding:4px 18px 0; font-size:10px; color:#222; display:flex; justify-content:space-between; align-items:center; }
+  .notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:20px; background:#1d1f22; border-radius:0 0 14px 14px; }
+  .nav { height:30px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:#222; }
+  .brandbar { display:flex; align-items:center; padding:8px 14px 6px; }
+  .logo { width:26px; height:26px; border-radius:50%; background:var(--green); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .bname { font-size:13px; font-weight:600; line-height:1.25; }
+  .bsub { font-size:9.5px; color:#9b9b9b; margin-top:2px; }
+  .aiflag { margin-left:auto; display:flex; align-items:center; gap:3px; font-size:9px; color:#8e8e8e; white-space:nowrap; }
+  .aiflag img { width:11px; height:11px; }
+  .body { flex:1; overflow:hidden; }
+  .card { background:#fff; border-radius:12px; padding:12px 13px; margin:0 12px 9px; box-shadow:0 2px 9px rgba(43,182,115,.05); }
+  .h { font-size:14px; font-weight:600; }
+  .h2 { font-size:12.5px; font-weight:600; }
+  .meta { font-size:10px; color:var(--muted); line-height:1.6; margin-top:3px; }
+  .tag { display:inline-block; font-size:9px; padding:2px 7px; border-radius:9px; background:var(--green-soft); color:var(--green-dark); margin-left:5px; vertical-align:middle; }
+  .tag-warn { background:#fff2e6; color:#d47a2a; }
+  .tag-soft { background:#eef4ff; color:#5478b8; }
+  .divider { height:1px; background:#f0ece5; margin:9px 0; }
+  .row-between { display:flex; align-items:center; justify-content:space-between; }
+  .section-title { font-size:12px; font-weight:600; padding:6px 15px 8px; }
+  .disclaimer { font-size:9px; color:#a0a0a0; text-align:center; padding:6px 16px; line-height:1.5; }
+  .btn { border:none; border-radius:20px; font-size:11px; padding:7px 14px; font-weight:600; }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-ghost { background:#eaf8f2; color:var(--green-dark); }
+  .mini { font-size:9.5px; padding:4px 10px; }
+
+  /* 首页中部：黑体大标题 + 实时生成的 4 条快捷指引 + 全部功能网格 */
+  .hero { padding:24px 16px 14px; }
+  .hero-title { font-size:23px; font-weight:700; color:#1a1a1a; letter-spacing:.5px; }
+  .hero-sub { font-size:10.5px; color:#9b9b9b; margin:6px 0 14px; }
+  .guides { display:flex; flex-direction:column; gap:8px; }
+  .guide { display:flex; align-items:center; gap:9px; background:#fff; border-radius:14px; padding:9px 10px; box-shadow:0 2px 8px rgba(43,182,115,.06); }
+  .guide img { width:22px; height:22px; flex-shrink:0; }
+  .guide .gt { font-size:11.5px; font-weight:600; color:#222; line-height:1.35; }
+  .guide .gs { font-size:8.8px; color:#9b9b9b; margin-top:2px; }
+  .guide .ga { margin-left:auto; color:#c2cdc6; font-size:15px; }
+  .all-toggle { text-align:center; font-size:10px; color:#1c8f66; margin-top:13px; }
+  .all-grid { display:flex; flex-wrap:wrap; justify-content:space-between; margin-top:9px; }
+  .all-item { width:31%; background:#fff; border-radius:11px; padding:8px 2px; margin-bottom:7px; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:9.2px; color:#333; box-shadow:0 2px 7px rgba(43,182,115,.05); }
+  .all-item img { width:18px; height:18px; }
+  .quick-float { position:absolute; right:14px; bottom:96px; display:flex; align-items:center; gap:4px; background:#fff; color:var(--green-dark); font-size:11px; font-weight:600; padding:6px 12px; border-radius:18px; box-shadow:0 3px 12px rgba(43,182,115,.12); }
+  .quick-float img { width:12px; height:12px; }
+  .composer { position:absolute; left:12px; right:12px; bottom:58px; display:flex; align-items:center; gap:8px; background:#fff; border-radius:26px; padding:7px 11px; box-shadow:0 3px 14px rgba(43,182,115,.10); }
+  .composer img { width:22px; height:22px; }
+  .hold { flex:1; text-align:center; font-size:13px; color:#9b9b9b; }
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:54px; background:#fff; display:flex; align-items:center; justify-content:space-around; box-shadow:0 -1px 6px rgba(0,0,0,.04); }
+  .tabitem { text-align:center; font-size:9.5px; color:#9a9a9a; }
+  .tabitem.on { color:var(--green-dark); font-weight:600; }
+  .tabitem .dot { width:18px; height:18px; border-radius:50%; margin:0 auto 3px; border:1.8px solid #bbb; }
+  .tabitem.on .dot { border-color:var(--green); background:var(--green-soft); }
+
+  /* 记录页 */
+  .query-row { display:flex; align-items:center; background:#f7f4ee; border-radius:20px; padding:3px 4px 3px 13px; }
+  .query-ipt { flex:1; font-size:11.5px; color:#999; }
+  .query-voice { width:28px; height:28px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; }
+  .query-voice img { width:17px; height:17px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .chip { font-size:9.5px; color:var(--green-dark); background:#eaf8f2; padding:5px 10px; border-radius:14px; }
+
+  /* 档案页 */
+  .mtabs { white-space:nowrap; padding:4px 12px 10px; }
+  .mtab { display:inline-block; padding:6px 14px; margin-right:7px; background:#fff; color:#7b7b7b; border-radius:18px; font-size:11px; }
+  .mtab.on { background:var(--green); color:#fff; font-weight:600; }
+  .avatar { width:48px; height:48px; border-radius:50%; background:var(--green-soft); color:var(--green-dark); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .metrics { display:flex; }
+  .metric { flex:1; text-align:center; }
+  .metric + .metric { border-left:1px solid #f0ece5; }
+  .mv { font-size:17px; font-weight:700; color:var(--green-dark); }
+  .ml { font-size:9px; color:#9b9b9b; }
+  .switch { width:30px; height:17px; border-radius:10px; background:var(--green); position:relative; }
+  .switch::after { content:""; position:absolute; right:2px; top:2px; width:13px; height:13px; border-radius:50%; background:#fff; }
+
+  /* 菜单卡与食材清单 */
+  .ai-pill { display:inline-flex; align-items:center; gap:3px; font-size:9px; color:var(--green-dark); background:#d8f3e7; padding:3px 8px; border-radius:12px; margin-bottom:7px; }
+  .ai-pill img { width:10px; height:10px; }
+  .dish { display:flex; align-items:center; padding:6px 0; border-bottom:1px solid #f5f1e9; font-size:12px; }
+  .dish .name { flex:1; }
+  .dish .kcal { color:#d47a2a; font-size:10px; }
+  .nutri-grid { display:flex; margin:9px 0 4px; }
+  .nutri-item { flex:1; text-align:center; }
+  .nv { font-size:13px; font-weight:700; color:var(--green-dark); }
+  .nl { font-size:8.5px; color:#9b9b9b; }
+  .tabs { display:flex; margin:0 12px 9px; background:#fff; border-radius:20px; padding:4px; }
+  .tab { flex:1; text-align:center; font-size:11px; color:#8b8b8b; padding:6px 0; border-radius:16px; }
+  .tab.on { background:var(--green); color:#fff; font-weight:600; }
+  .views { display:flex; gap:7px; padding:0 12px 9px; }
+  .shop-row { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid #f2eee6; font-size:12px; }
+  .shop-row .amt { color:#d47a2a; font-size:10.5px; }
+  .cbx { width:15px; height:15px; border:1.5px solid var(--green); border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>知食AI管家 · PRD 第 9 章原型界面渲染</h1>
+<p class="lead">首页中部改为「实时生成的 4 条快捷指引」：按当前建档/成员/提醒/推送状态动态排出下一步，点即直达对应功能；下方「查看全部功能」展开 9 项系统功能网格。其他页面按 PRD 9.2～9.8 渲染。</p>
+<div class="grid">
+
+  <!-- 9.1 对话首页 -->
+  <div class="col"><div class="caption">9.1 对话首页（中部按方案调整）</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:08</span><span>●●●  ▰</span></div>
+    <div class="nav">知食·今天吃什么</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">知食·AI健康管家</div><div class="bsub">家庭ID：Fmnwwd460Y5YS2</div></div><div class="aiflag"><img src="miniprogram/assets/icons/spark.png" />AI 生成内容</div></div>
+    <div class="body"><div class="hero"><div class="hero-title">饮食助理，在您身旁</div>
+      <div class="hero-sub">新朋友从这里开始 · 4 步用好知食管家</div>
+      <div class="guides">
+        <div class="guide"><img src="miniprogram/assets/icons/health.png" /><div><div class="gt">建档与身体信息采集</div><div class="gs">1 分钟填写身高体重、禁忌与口味</div></div><div class="ga">›</div></div>
+        <div class="guide"><img src="miniprogram/assets/icons/invite.png" /><div><div class="gt">家庭成员加入与邀请</div><div class="gs">生成邀请码，全家共享健康档案</div></div><div class="ga">›</div></div>
+        <div class="guide"><img src="miniprogram/assets/icons/bell.png" /><div><div class="gt">设置用药与测量提醒</div><div class="gs">到点提醒，漏做可补记</div></div><div class="ga">›</div></div>
+        <div class="guide"><img src="miniprogram/assets/icons/calendar.png" /><div><div class="gt">开启次日菜谱推送</div><div class="gs">每晚 21:30 收菜谱与采购清单</div></div><div class="ga">›</div></div>
+      </div>
+      <div class="all-toggle">收起全部功能 ›</div>
+      <div class="all-grid">
+        <div class="all-item"><img src="miniprogram/assets/icons/health.png" />建档</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/invite.png" />家庭成员</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/spark.png" />AI 配餐</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/camera.png" />拍照识别</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/bell.png" />提醒</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/calendar.png" />菜谱推送</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/list.png" />记录</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/bowl.png" />单人餐</div>
+        <div class="all-item"><img src="miniprogram/assets/icons/gear.png" />设置</div>
+      </div>
+    </div></div>
+    <div class="quick-float"><img src="miniprogram/assets/icons/spark.png" />吃什么</div>
+    <div class="composer"><img src="miniprogram/assets/icons/camera.png" /><div class="hold">按住说话</div><img src="miniprogram/assets/icons/wave.png" /></div>
+    <div class="tabbar">
+      <div class="tabitem on"><div class="dot"></div>对话</div>
+      <div class="tabitem"><div class="dot"></div>记录</div>
+      <div class="tabitem"><div class="dot"></div>档案</div>
+      <div class="tabitem"><div class="dot"></div>家庭</div>
+    </div>
+  </div></div>
+
+  <!-- 9.2 记录与查询 -->
+  <div class="col"><div class="caption">9.2 记录与查询</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:08</span><span>●●●  ▰</span></div>
+    <div class="nav">记录与查询</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">记录与查询</div><div class="bsub">用一句话查回往期记录与指标</div></div><div class="aiflag"><img src="miniprogram/assets/icons/spark.png" />AI 生成内容</div></div>
+    <div class="body">
+      <div class="card"><div class="query-row"><div class="query-ipt">用一句话查数据</div><div class="query-voice"><img src="miniprogram/assets/icons/wave.png" /></div></div><div class="chips"><span class="chip">上月吃了什么</span><span class="chip">最近血压</span><span class="chip">高尿酸菜品</span></div></div>
+      <div class="section-title">菜单与跟进记录</div>
+      <div class="card"><div class="row-between"><div class="h">菜单记录 · 晚餐</div><span class="tag">已完成</span></div><div class="meta">2026-11-24 · 3 人 · 约 1,620 kcal</div><div class="meta">蒜蓉西兰花、清蒸鲈鱼、番茄蛋汤…</div></div>
+      <div class="card"><div class="row-between"><div class="h">血压测量跟进</div><span class="tag tag-warn">待确认</span></div><div class="meta">到期：2026-12-24 08:00</div><div style="margin-top:8px"><span class="btn btn-green mini">已完成</span> <span class="btn btn-ghost mini">跳过</span></div></div>
+      <div class="disclaimer">营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准</div>
+    </div>
+    <div class="tabbar"><div class="tabitem"><div class="dot"></div>对话</div><div class="tabitem on"><div class="dot"></div>记录</div><div class="tabitem"><div class="dot"></div>档案</div><div class="tabitem"><div class="dot"></div>家庭</div></div>
+  </div></div>
+
+  <!-- 9.3 我的档案概览 -->
+  <div class="col"><div class="caption">9.3 我的档案（概览）</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:08</span><span>●●●  ▰</span></div>
+    <div class="nav">我的档案</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">我的档案</div><div class="bsub">我的家 · 共 3 位成员</div></div><div class="aiflag">规则 v1</div></div>
+    <div class="body">
+      <div class="mtabs"><span class="mtab on">赵先生</span><span class="mtab">李女士</span><span class="mtab">小赵</span></div>
+      <div class="card"><div style="display:flex;align-items:center"><div class="avatar">赵</div><div style="margin-left:12px"><div class="h">赵先生 <span class="tag">owner</span></div><div class="meta">男 · 1976年生 · 广东珠海</div><span class="btn btn-ghost mini" style="display:inline-block;margin-top:5px">换照片</span></div></div>
+        <div class="divider"></div><div class="metrics"><div class="metric"><div class="mv">172</div><div class="ml">身高 cm</div></div><div class="metric"><div class="mv">89</div><div class="ml">体重 kg</div></div><div class="metric"><div class="mv">30.1</div><div class="ml">BMI</div></div></div>
+      </div>
+      <div class="card row-between"><div><div class="h2">我的指标对家庭成员可见</div><div class="meta">关闭后监护人仅见任务状态</div></div><div class="switch"></div></div>
+      <div class="section-title">健康与偏好档案</div>
+      <div class="card"><div class="row-between"><div class="h2">个人标注 · 疾病禁忌</div><span class="tag tag-warn">硬约束</span></div><div class="meta">· 高尿酸 · 海鲜限量</div><div class="divider"></div><div class="row-between"><div class="h2">出生地 · 主食偏好</div><span class="tag tag-soft">软偏好</span></div><div class="meta">籍贯 广东 · 主食偏好 米饭</div></div>
+    </div>
+    <div class="tabbar"><div class="tabitem"><div class="dot"></div>对话</div><div class="tabitem"><div class="dot"></div>记录</div><div class="tabitem on"><div class="dot"></div>档案</div><div class="tabitem"><div class="dot"></div>家庭</div></div>
+  </div></div>
+
+  <!-- 9.5 家庭管理 -->
+  <div class="col"><div class="caption">9.5 家庭管理</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:08</span><span>●●●  ▰</span></div>
+    <div class="nav">家庭管理</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">家庭管理</div><div class="bsub">邀请家人、共享健康档案与规则</div></div><div class="aiflag"><img src="miniprogram/assets/icons/spark.png" />AI 生成内容</div></div>
+    <div class="body">
+      <div class="card"><div class="row-between"><div class="h">我的家</div><span class="tag">3 / 6 人</span></div><div class="divider"></div><div class="h2">家庭 ID</div><div class="row-between" style="margin:6px 0"><span style="font-size:14px;font-weight:600;color:var(--green-dark)">Fmnwwd460Y5YS2</span><span class="btn btn-ghost mini">复制</span></div><div class="meta">用于邀请成员与客服定位</div></div>
+      <div class="card"><div class="row-between"><div class="h2">邀请码与二维码</div><span class="btn btn-ghost mini">刷新二维码</span></div><div class="meta" style="margin-top:8px">点击「刷新二维码」生成邀请码，发给家人扫码加入</div><div class="divider"></div><div class="row-between"><div class="h2">家庭初始化自检</div><span class="btn btn-ghost mini">开始自检</span></div></div>
+      <div class="section-title">家庭成员</div>
+      <div class="card"><div style="display:flex;align-items:center"><div class="avatar" style="width:34px;height:34px;font-size:14px">赵</div><div style="margin-left:10px"><div class="h2">赵先生 <span class="tag">owner</span></div><div class="meta">男 · 1976年生</div></div></div></div>
+      <div class="card row-between"><div class="h2">加入其他家庭</div><span style="color:#b5b5b5">›</span></div>
+    </div>
+    <div class="tabbar"><div class="tabitem"><div class="dot"></div>对话</div><div class="tabitem"><div class="dot"></div>记录</div><div class="tabitem"><div class="dot"></div>档案</div><div class="tabitem on"><div class="dot"></div>家庭</div></div>
+  </div></div>
+
+  <!-- 9.6/9.7 菜单推荐卡 -->
+  <div class="col"><div class="caption">9.6 / 9.7 菜单推荐卡</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:11</span><span>●●●  ▰</span></div>
+    <div class="nav">菜单推荐卡</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">菜单推荐卡</div><div class="bsub">家庭ID：Fmnwwd460Y5YS2</div></div><div class="aiflag"><img src="miniprogram/assets/icons/spark.png" />AI 实时生成</div></div>
+    <div class="body">
+      <div class="card" style="background:linear-gradient(135deg,#eaf9f2,#fff)"><div class="ai-pill"><img src="miniprogram/assets/icons/spark.png" />AI 实时生成</div><div class="h">晚餐 · 3 人 · 约 1,620 kcal</div><div class="meta">2026-12-23 · 晚餐 · 按在场成员硬约束配餐</div></div>
+      <div class="card"><div class="dish"><span class="name">蒜蓉西兰花</span><span class="tag">素菜</span><span class="kcal">180 kcal</span></div><div class="dish"><span class="name">清蒸鲈鱼</span><span class="tag">低嘌呤</span><span class="kcal">420 kcal</span></div><div class="dish"><span class="name">番茄蛋汤</span><span class="tag">汤品</span><span class="kcal">160 kcal</span></div></div>
+      <div class="card"><div class="h2">营养合计 <span class="tag tag-soft">估算值</span></div><div class="nutri-grid"><div class="nutri-item"><div class="nv">15g</div><div class="nl">蛋白质</div></div><div class="nutri-item"><div class="nv">8g</div><div class="nl">脂肪</div></div><div class="nutri-item"><div class="nv">35g</div><div class="nl">碳水</div></div><div class="nutri-item"><div class="nv">380mg</div><div class="nl">钠</div></div><div class="nutri-item"><div class="nv">13g</div><div class="nl">纤维</div></div></div><div class="meta">估算误差 约 ±20%</div></div>
+      <div class="card"><div class="h2">配餐说明</div><div class="meta">已避开赵先生高尿酸禁忌，未安排海鲜与浓汤；李女士偏好清淡少油。</div></div>
+      <div style="display:flex;gap:8px;padding:0 12px 8px"><span class="btn btn-green" style="flex:1;text-align:center">食材清单</span><span class="btn btn-ghost" style="flex:1;text-align:center">查找外卖（后续推出）</span></div>
+      <div class="disclaimer">营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准</div>
+    </div>
+  </div></div>
+
+  <!-- 9.8 食材清单 -->
+  <div class="col"><div class="caption">9.8 食材清单</div>
+  <div class="phone">
+    <div class="notch"></div><div class="status"><span>20:12</span><span>●●●  ▰</span></div>
+    <div class="nav">食材清单</div>
+    <div class="brandbar"><div class="logo">知</div><div><div class="bname">食材清单</div><div class="bsub">家庭ID：Fmnwwd460Y5YS2</div></div><div class="aiflag"><img src="miniprogram/assets/icons/spark.png" />AI 实时生成</div></div>
+    <div class="body">
+      <div class="tabs"><div class="tab">菜品详情</div><div class="tab on">食材清单</div></div>
+      <div class="card" style="background:#f0faf5"><div class="h2">采购摘要</div><div class="meta">晚餐 · 2026-12-23 · 共 5 种食材 · 已勾选 2 项</div></div>
+      <div class="views"><span class="chip" style="background:var(--green);color:#fff">按菜品</span><span class="chip">按采购类别</span></div>
+      <div class="card"><div class="shop-row"><span style="flex:1">大蒜<div class="meta">用于：蒜蓉西兰花</div></span><span class="amt">10克</span><span class="cbx" style="background:var(--green)"></span></div><div class="shop-row"><span style="flex:1">食用油<div class="meta">用于：蒜蓉西兰花</div></span><span class="amt">10克</span><span class="cbx" style="background:var(--green)"></span></div><div class="shop-row"><span style="flex:1">蒜<div class="meta">用于：蒜蓉西兰花</div></span><span class="amt">12克</span><span class="cbx"></span></div><div class="shop-row"><span style="flex:1">西兰花<div class="meta">用于：蒜蓉西兰花</div></span><span class="amt">1.3斤（650克）</span><span class="cbx"></span></div><div class="shop-row"><span style="flex:1">盐<div class="meta">用于：清蒸鲈鱼</div></span><span class="amt">少许（2克）</span><span class="cbx"></span></div></div>
+      <div style="padding:0 12px"><div class="btn btn-green" style="text-align:center;padding:10px">复制食材清单</div></div>
+      <div class="disclaimer">勾选仅影响显示与复制；用量含 5% 损耗，大于 500g 用斤、大于 50g 用两</div>
+    </div>
+  </div></div>
+
+</div>
+</body>
+</html>

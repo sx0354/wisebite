@@ -1,0 +1,15 @@
+.menu-card { margin: 8rpx 24rpx 20rpx; padding: 24rpx; background: #fff; border-radius: 24rpx; box-shadow: 0 4rpx 18rpx rgba(43,182,115,.07); }
+.ai-flag { display: inline-flex; align-items: center; gap: 6rpx; font-size: 20rpx; color: #1c8f66; background: #e6f7f0; padding: 6rpx 16rpx; border-radius: 24rpx; margin-bottom: 12rpx; }
+.ai-flag image { width: 20rpx; height: 20rpx; }
+.title { font-size: 30rpx; font-weight: 600; color: #1f1f1f; }
+.summary { font-size: 24rpx; color: #6b6b6b; margin: 8rpx 0 14rpx; line-height: 1.6; }
+.dishes { border-top: 1rpx solid #f2eee6; padding-top: 8rpx; }
+.dish { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #f5f1e9; font-size: 26rpx; }
+.dish .name { flex: 1; color: #222; }
+.dish .role { color: #1c8f66; font-size: 20rpx; background: #e6f7f0; padding: 2rpx 12rpx; border-radius: 16rpx; margin-right: 14rpx; }
+.dish .kcal { color: #d47a2a; font-size: 22rpx; }
+.nutri { margin-top: 14rpx; font-size: 22rpx; color: #8b8b8b; }
+.warn { margin-top: 12rpx; padding: 14rpx; background: #fff4f0; color: #c0392b; border-radius: 14rpx; font-size: 24rpx; }
+.disclaimer { margin-top: 12rpx; font-size: 20rpx; color: #a0a0a0; line-height: 1.5; }
+.actions { display: flex; gap: 16rpx; margin-top: 18rpx; }
+.actions button { flex: 1; margin: 0; }
