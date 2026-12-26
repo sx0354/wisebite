@@ -1,0 +1,135 @@
+<view class="page plan-page">
+  <view class="brandbar">
+    <view class="brand-logo">知</view>
+    <view class="brand-text">
+      <view class="brand-name">健康计划</view>
+      <view class="brand-sub">阶段性目标 · 叠加在档案之上，不覆盖硬约束</view>
+    </view>
+  </view>
+
+  <view class="plan-head">
+    <view class="plan-head-title">我的计划</view>
+    <view class="plan-add" bindtap="openAdd">＋ 新建计划</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <block wx:elif="{{items.length}}">
+    <view wx:for="{{items}}" wx:key="id" class="card plan-card {{item.status === 'ended' ? 'is-ended' : ''}}">
+      <view class="plan-top">
+        <view class="plan-name">
+          <text class="plan-type">{{item.plan_type}}</text>
+          <text class="plan-who">{{item.member_alias}}</text>
+        </view>
+        <text class="plan-status {{item.status}}">{{item.status_label}}</text>
+      </view>
+      <view class="plan-goal">{{item.goal_text || item.goal.core_goal || '按模板方向执行'}}</view>
+      <view class="plan-period">{{item.period_text}}<text wx:if="{{item.days_left != null && item.status === 'active'}}"> · 还剩 {{item.days_left}} 天</text></view>
+      <view wx:if="{{item.direction_text}}" class="plan-dir">餐食方向：{{item.direction_text}}</view>
+
+      <view class="stats">
+        <view class="stat"><view class="sv">{{item.adherence_days || 0}}</view><view class="sl">已坚持(天)</view></view>
+        <view class="stat"><view class="sv">{{item.streak_days || 0}}</view><view class="sl">连续(天)</view></view>
+        <view class="stat"><view class="sv">{{item.completion_rate || 0}}%</view><view class="sl">完成率</view></view>
+      </view>
+
+      <view class="progress"><view class="progress-bar" style="width:{{item.completion_rate || 0}}%"></view></view>
+
+      <view wx:if="{{item.milestone_hit.length}}" class="badges">
+        <text wx:for="{{item.milestone_hit}}" wx:for-item="m" wx:key="*this" class="badge">达成 {{m}} 天</text>
+      </view>
+      <view wx:if="{{item.terminated_reason}}" class="plan-end">结束原因：{{item.terminated_reason}}</view>
+
+      <view wx:if="{{item.status === 'active' && item.id === activePlanId}}" class="check-box">
+        <view class="check-title">今日打卡<text class="check-sub">点选已完成的餐次</text></view>
+        <view class="meals">
+          <view wx:for="{{meals}}" wx:key="key" class="meal {{checkMeals.indexOf(item.key) >= 0 ? 'on' : ''}}" data-k="{{item.key}}" bindtap="toggleCheck">{{item.label}}</view>
+        </view>
+        <button class="btn-green check-btn" bindtap="saveCheck">保存今日打卡</button>
+      </view>
+
+      <view wx:if="{{item.status !== 'ended'}}" class="plan-ops">
+        <text wx:if="{{item.status === 'active'}}" class="op" data-id="{{item.id}}" data-s="paused" bindtap="setStatus">暂停</text>
+        <text wx:if="{{item.status === 'paused'}}" class="op" data-id="{{item.id}}" data-s="active" bindtap="setStatus">恢复</text>
+        <text class="op op-danger" data-id="{{item.id}}" data-s="ended" bindtap="setStatus">结束计划</text>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="card plan-empty">
+    <view class="empty-title">还没有健康计划</view>
+    <view class="empty-sub">选一个方向开始，计划只影响推荐方向，不覆盖过敏与医嘱等硬约束。</view>
+    <view class="tpl-row">
+      <view wx:for="{{templates}}" wx:key="template_id" class="tpl-chip" data-i="{{index}}" bindtap="openAddTpl">
+        <view class="tpl-name">{{item.plan_type}}</view>
+        <view class="tpl-goal">{{item.core_goal}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="plan-note">计划不是医疗方案：孕期、术后恢复、慢性病治疗期请以医嘱硬约束优先，并与医生确认；已结束的计划与记录会保留可回看。</view>
+
+  <!-- 新建计划 -->
+  <view wx:if="{{showAdd}}" class="mask" bindtap="closeAdd">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view class="sheet-title">新建健康计划</view>
+        <view class="sheet-close" bindtap="closeAdd">×</view>
+      </view>
+      <view class="field">
+        <view class="fl">计划成员</view>
+        <picker class="fi" mode="selector" range="{{memberNames}}" value="{{memberIndex}}" bindchange="onMember">
+          <view class="picker-val">{{memberNames[memberIndex] || '请先完善家庭档案'}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="fl">计划模板</view>
+        <picker class="fi" mode="selector" range="{{templates}}" range-key="plan_type" value="{{templateIndex}}" bindchange="onTemplate">
+          <view class="picker-val">{{templates[templateIndex].plan_type}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="fl">目标</view>
+        <input class="fi" value="{{target}}" bindinput="onTarget" placeholder="选填，如：一个月减脂 3 公斤" />
+      </view>
+      <view class="field">
+        <view class="fl">开始日期</view>
+        <picker class="fi" mode="date" value="{{startDate}}" bindchange="onStart"><view class="picker-val">{{startDate}}</view></picker>
+      </view>
+      <view class="field">
+        <view class="fl">结束日期</view>
+        <picker class="fi" mode="date" value="{{endDate}}" bindchange="onEnd"><view class="picker-val">{{endDate}}</view></picker>
+      </view>
+      <view class="field">
+        <view class="fl">计划餐次</view>
+        <view class="meals in-field">
+          <view wx:for="{{meals}}" wx:key="key" class="meal {{selectedMeals.indexOf(item.key) >= 0 ? 'on' : ''}}" data-k="{{item.key}}" bindtap="toggleMeal">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="field">
+        <view class="fl">补充说明</view>
+        <input class="fi" value="{{note}}" bindinput="onNote" placeholder="选填，禁忌与偏好以档案为准" />
+      </view>
+      <view class="tpl-tip">{{templates[templateIndex].meal_direction}}</view>
+      <button class="btn-green save-btn" bindtap="createPlan">保存并开始计划</button>
+    </view>
+  </view>
+
+  <!-- 结束计划 -->
+  <view wx:if="{{showEnd}}" class="mask" bindtap="closeEnd">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view class="sheet-title">结束计划</view>
+        <view class="sheet-close" bindtap="closeEnd">×</view>
+      </view>
+      <view class="sheet-tip">结束后立即停止计划权重，记录与菜单会保留，不删除数据。</view>
+      <view class="field">
+        <view class="fl">结束原因</view>
+        <picker class="fi" mode="selector" range="{{endReasons}}" value="{{reasonIndex}}" bindchange="onReason">
+          <view class="picker-val">{{endReasons[reasonIndex]}}</view>
+        </picker>
+      </view>
+      <button class="btn-green save-btn" bindtap="confirmEnd">确认结束</button>
+    </view>
+  </view>
+</view>

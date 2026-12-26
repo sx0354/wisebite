@@ -133,7 +133,7 @@ if (!fs.existsSync(path.join(deployDir, "node_modules"))) {
 const MAX_TRIES = 3;
 let uploaded = false;
 for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-  log(`第 ${attempt}/${MAX_TRIES} 次打包上传 ${AGENT_FN}（目录 ${deployDir}，约 255MB，请耐心等待）...`);
+  log(`第 ${attempt}/${MAX_TRIES} 次打包上传 ${AGENT_FN}（目录 ${deployDir}，已裁剪 node_modules 约 100MB+，约 4–6 分钟，请耐心等待）...`);
   const r = run("tcb", ["fn", "code", "update", AGENT_FN, "--dir", quote(deployDir), "--json"]);
   if (r.status === 0) {
     const parsed = parseJsonLoose(r.stdout);
@@ -150,17 +150,31 @@ for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
 if (!uploaded) fail("代码上传失败，请检查 tcb 登录态与网络后重试，或按部署方案 7.4 失败处理改用 MCP updateFunctionCode。");
 
 // 轮询函数状态至 Active（每次真实等待 15 秒；Windows 下不要用 cmd timeout，非交互环境会立即返回）
-const MAX_POLLS = 40;
+const MAX_POLLS = 80;
 const POLL_INTERVAL_MS = 15000;
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const SESSION_CONFIG = {
+  Type: "Session-Based",
+  DynamicEnabled: "FALSE",
+  MaxConcurrency: 50,
+  SessionConfig: {
+    SessionSource: "HEADER",
+    SessionName: "agent-FVu5GM",
+    MaximumConcurrencySessionPerInstance: 1,
+    MaximumTTLInSeconds: 21600,
+    MaximumIdleTimeInSeconds: 300
+  }
+};
+
 let active = false;
+let lastDetail = {};
 for (let i = 1; i <= MAX_POLLS; i++) {
   const r = run("tcb", ["fn", "detail", AGENT_FN, "--json"]);
   const d = (parseJsonLoose(r.stdout) || {}).data || {};
   const status = d.Status || "";
   const reasons = d.StatusReasons || [];
   log(`轮询 ${i}/${MAX_POLLS}：Status=${status}${reasons.length ? " | " + JSON.stringify(reasons) : ""}`);
-  if (status === "Active" && (!reasons || reasons.length === 0)) { active = true; break; }
+  if (status === "Active" && (!reasons || reasons.length === 0)) { active = true; lastDetail = d; break; }
   if (status === "UpdateFailed") break;
   if (i < MAX_POLLS) sleepSync(POLL_INTERVAL_MS);
 }
@@ -172,6 +186,20 @@ if (detail.status !== 0 || !/已就绪，可以调用/.test(detail.stdout)) {
   fail(`Agent 未就绪，请执行 tcb agent detail ${AGENT_FN} 查看原因。`);
 }
 log("Agent 已就绪，可以调用。");
+
+// 校验会话保持配置（更新代码可能把它清空：表现为 SessionName 为空、MaximumIdleTimeInSeconds=0）
+const icc = (lastDetail.InstanceConcurrencyConfig && typeof lastDetail.InstanceConcurrencyConfig === "object")
+  ? lastDetail.InstanceConcurrencyConfig : JSON.parse(lastDetail.InstanceConcurrencyConfig || "{}");
+const sc = icc.SessionConfig || {};
+if (icc.Type !== SESSION_CONFIG.Type || sc.SessionName !== SESSION_CONFIG.SessionConfig.SessionName || Number(sc.MaximumIdleTimeInSeconds) !== 300) {
+  log("⚠️ 会话保持配置异常（更新代码可能已清空 SessionConfig）！");
+  log("   当前：" + JSON.stringify(icc));
+  log("   请用 SCF UpdateFunctionConfiguration 回填（Region=ap-shanghai、Namespace=env-d2gnfannv88df6587、FunctionName=" + AGENT_FN + "）：");
+  log("   InstanceConcurrencyConfig=" + JSON.stringify(SESSION_CONFIG));
+  log("   回填后复查 Status=Active 且 tcb agent detail 显示「已就绪，可以调用」（详见部署方案 7.4 失败处理与 E.9）。");
+} else {
+  log("会话保持配置正常：Session-Based / " + sc.SessionName + " / MaximumIdleTimeInSeconds=" + sc.MaximumIdleTimeInSeconds + "。");
+}
 
 // 记录成功哈希
 fs.writeFileSync(hashFile, JSON.stringify({

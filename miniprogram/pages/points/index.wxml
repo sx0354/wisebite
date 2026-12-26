@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="brandbar">
+    <view class="brand-logo">知</view>
+    <view class="brand-text"><view class="brand-name">家庭积分</view><view class="brand-sub">家庭共享余额 · 仅用于展示与激励</view></view>
+  </view>
+
+  <view class="card balance-card">
+    <view class="label">当前家庭积分</view>
+    <view class="num">{{balance}}</view>
+    <view class="meta">本月获得 {{month_earned}} 分 · 成功邀请 {{invited_count}} 人</view>
+    <view wx:if="{{balance === 0}}" class="tip">邀请家人可获得积分</view>
+    <button class="btn-green" bindtap="goFamily">去邀请家人</button>
+  </view>
+
+  <view class="filters">
+    <text class="chip {{filter==='all'?'on':''}}" data-f="all" bindtap="setFilter">全部</text>
+    <text class="chip {{filter==='register'?'on':''}}" data-f="register" bindtap="setFilter">注册</text>
+    <text class="chip {{filter==='invite'?'on':''}}" data-f="invite" bindtap="setFilter">邀请</text>
+    <text class="chip {{filter==='login'?'on':''}}" data-f="login" bindtap="setFilter">登录</text>
+  </view>
+
+  <view class="card">
+    <view class="h2">积分明细</view>
+    <view wx:for="{{display}}" wx:key="id" class="txn">
+      <view class="txn-l"><view class="t1">{{item.type_label}}</view><view class="meta">{{item.remark || ''}} · {{item.time_text}}</view></view>
+      <view class="txn-r"><view class="amt">{{item.sign}}{{item.amount}}</view><view class="meta">余额 {{item.balance_after}}</view></view>
+    </view>
+    <view wx:if="{{!display.length && !loading}}" class="empty">暂无积分记录</view>
+  </view>
+  <view class="disclaimer">积分不可提现、不可转让、不可跨家庭合并</view>
+</view>

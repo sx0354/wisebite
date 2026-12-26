@@ -5,6 +5,7 @@
     { "name": "auth", "dir": "cloudfunctions/auth", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 20, "installDependency": false },
     { "name": "scheduler", "dir": "cloudfunctions/scheduler", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false },
     { "name": "admin", "dir": "cloudfunctions/admin", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false },
-    { "name": "api", "dir": "cloudfunctions/api", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false }
+    { "name": "api", "dir": "cloudfunctions/api", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 60, "installDependency": false },
+    { "name": "sec-check", "dir": "cloudfunctions/sec-check", "handler": "index.main", "runtime": "Nodejs22.21", "memorySize": 256, "timeout": 20, "installDependency": false, "envVariables": { "WISEBITE_ENV_ID": "env-d2gnfannv88df6587" } }
   ]
 }

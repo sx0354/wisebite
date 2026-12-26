@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知食AI管家 · 管理后台</title>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#25211c;--muted:#7c746a;--line:#e9e2d7;--green:#2bb673;--green-d:#1f9a5f;--green-l:#e8f7ef;--red:#d9534f;--amber:#d99136;--shadow:0 2px 12px rgba(60,45,25,.06)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px}
+a{color:var(--green-d)}
+.hidden{display:none!important}
+/* 登录 */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6efe2,#e9f6ee)}
+.login-card{width:380px;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(40,60,40,.12);padding:36px 32px}
+.login-logo{width:52px;height:52px;border-radius:14px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin:0 auto 14px}
+.login-card h1{margin:0 0 4px;font-size:22px;text-align:center}
+.login-card .sub{color:var(--muted);text-align:center;margin-bottom:24px;font-size:13px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.btn{background:var(--green);color:#fff;padding:10px 16px;font-weight:600}
+.btn:hover{background:var(--green-d)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:#f2ede4;color:var(--ink)}
+.btn-sm{padding:6px 11px;font-size:12px;font-weight:500}
+.btn-danger{background:var(--red)}
+.btn-block{width:100%}
+.err{color:var(--red);font-size:12px;min-height:18px;margin-top:6px}
+/* 布局 */
+#app{display:flex;min-height:100vh}
+aside{width:222px;background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.brand b{font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);cursor:pointer;margin-bottom:3px;font-size:13px}
+.nav-item:hover{background:#f6f2ea;color:var(--ink)}
+.nav-item.active{background:var(--green-l);color:var(--green-d);font-weight:600}
+.nav-item .ico{width:18px;text-align:center;font-size:15px}
+main{flex:1;min-width:0;padding:22px 28px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+header h2{margin:0;font-size:20px}
+header .who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.badge{background:var(--green-l);color:var(--green-d);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none;font-size:13px}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;color:var(--green-d);margin-top:4px}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#fbf9f5;white-space:nowrap}
+tr:hover td{background:#fdfbf7}
+.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;background:#f0ece4;color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--green-l);color:var(--green-d)}
+.pill.warn{background:#fdf3e3;color:#a66a1b}
+.pill.bad{background:#fbeaea;color:var(--red)}
+.pill.info{background:#eaf1fb;color:#2b5f9e}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.hint{color:var(--muted);font-size:12px;margin:-4px 0 12px;line-height:1.7}
+.note{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.7}
+.sub-code{color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+.muted{color:var(--muted);font-size:12px}
+a.src-link{color:var(--green-d);text-decoration:none;border-bottom:1px dashed var(--green);font-size:12px}
+a.src-link:hover{color:#14724a}
+/* 可读结果块 */
+.res-strong{font-weight:600;color:var(--ink);margin-bottom:4px}
+.macro-line{font-size:12px;color:#4d463d;line-height:1.7}
+.dish-lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dish-chip{background:#f7f3eb;border-radius:6px;padding:2px 8px;font-size:11px;color:#5c554b}
+.dish-chip b{color:var(--ink);font-weight:600}
+.explain-line{margin-top:8px;background:#fff9ef;border-left:3px solid #e6a23c;padding:6px 10px;border-radius:4px;font-size:12px;color:#5a4a32;line-height:1.7}
+.explain-lab{display:inline-block;font-weight:600;color:#a56a1c;margin-right:6px}
+.review-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.review-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.review-act{display:flex;align-items:center;gap:10px}
+.review-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.cell-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.kv-line{font-size:12px;line-height:1.75;color:#4d463d}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px}
+.form-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.form-grid input,.form-grid select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;outline:none;background:#fff}
+.form-actions{margin-top:12px}
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(30,26,20,.42);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{width:440px;max-width:92vw;max-height:86vh;overflow:auto;background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 16px 50px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal .desc{color:var(--muted);font-size:12px;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#25211c;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.switch{position:relative;display:inline-block;width:36px;height:20px;vertical-align:middle}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#d7d0c4;border-radius:20px;transition:.2s}
+.slider:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider:before{transform:translateX(16px)}
+.switch-wrap{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:900px){.review-grid{grid-template-columns:1fr}}
+@media(max-width:760px){aside{width:64px;padding:12px 6px}.nav-item span.txt,.brand span.txt{display:none}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">知</div>
+    <h1>知食AI管家 · 管理后台</h1>
+    <div class="sub">思想元素 · 家庭健康配餐运营平台</div>
+    <div class="field"><label>管理员账号</label><input id="u" value="admin" autocomplete="username"></div>
+    <div class="field"><label>密码</label><input id="p" type="password" placeholder="请输入密码" autocomplete="current-password"></div>
+    <div id="loginErr" class="err"></div>
+    <button id="loginBtn" class="btn btn-block">登 录</button>
+    <div class="sub" style="margin:16px 0 0;font-size:11px">首次登录自动初始化管理员账号（初始密码由部署时的 ADMIN_DEFAULT_PASSWORD 指定），请登录后尽快修改</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="mark">知</div><div><b>知食AI管家</b><small>运营管理中台</small></div></div>
+    <div id="nav"></div>
+  </aside>
+  <main>
+    <header>
+      <h2 id="pageTitle">运营看板</h2>
+      <div class="who"><span id="who"></span><button id="logout" class="btn btn-ghost btn-sm">退出</button></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+// 后台页面由 admin 云函数同源直出（https://<env>.app.tcloudbase.com/admin/），fetch 走同源 /admin/*，不跨域。
+// 若旧链接仍指向静态托管（tcloudbaseapp.com），自动跳到同源地址，避免网关 CORS 多值头导致 Failed to fetch。
+const API_HOST = "https://env-d2gnfannv88df6587-1314650172.ap-shanghai.app.tcloudbase.com";
+const SAME_ORIGIN_ADMIN = API_HOST + "/admin/";
+if (/\.tcloudbaseapp\.com$/i.test(location.hostname)) { location.replace(SAME_ORIGIN_ADMIN); }
+const API = /\.app\.tcloudbase\.com$/i.test(location.hostname) ? (location.origin + "/admin") : (API_HOST + "/admin");
+const MODULES = [
+  {id:"dashboard",name:"运营看板",ico:"📊"},
+  {id:"knowledge",name:"知识库与规则",ico:"📚"},
+  {id:"profile",name:"地域画像与计划模板",ico:"🗺️"},
+  {id:"flags",name:"灰度与功能开关",ico:"🎚️"},
+  {id:"content",name:"内容审核",ico:"✅"},
+  {id:"points",name:"积分管理",ico:"🎁"},
+  {id:"push",name:"推送与任务",ico:"🔔"},
+  {id:"logs",name:"日志与追踪",ico:"📜"},
+  {id:"tickets",name:"客服工单",ico:"🎫"},
+  {id:"system",name:"系统维护",ico:"⚙️"}
+];
+let TOKEN = sessionStorage.getItem("wb_admin_token") || "";
+let ME = null, CUR = "dashboard", STATE = {range:"day", ktype:"food", ltype:"recommendation", page:1};
+
+// ---------------------------------------------------------------------------
+// 中文映射表（运维配置页只展示中文，英文编码仅作小字备注）
+// ---------------------------------------------------------------------------
+const ROLE_CN = {super_admin:"超级管理员", ops:"运营管理员", finance:"财务管理员", content:"内容管理员", support:"客服专员", auditor:"审计员"};
+const MEAL_CN = {breakfast:"早餐", lunch:"午餐", dinner:"晚餐", snack:"加餐", add_meal:"加餐"};
+const DISH_ROLE_CN = {staple:"主食", meat:"荤菜", vegetable:"素菜", soup:"汤品", side:"配菜", other:"其他"};
+const PUSH_STATUS_CN = {
+  pending:["待发送","warn"], sending:["发送中","warn"], sent:["已发送","ok"], success:["发送成功","ok"],
+  failed:["发送失败","bad"], cancelled:["已取消",""], retry:["待重试","warn"]
+};
+const TICKET_STATUS_CN = {open:["待处理","warn"], pending:["处理中","warn"], replied:["已回复","ok"], closed:["已关闭",""]};
+const TICKET_PRIORITY_CN = {low:["低",""], normal:["普通",""], high:["高","warn"], urgent:["紧急","bad"]};
+const TICKET_CAT_CN = {bug:"故障", feedback:"建议", account:"账号", points:"积分", reminder:"提醒", other:"其他"};
+const TX_TYPE_CN = {credit:"积分增加", debit:"积分扣减", admin_adjust:"人工调分", login:"每日登录", invite:"邀请奖励", spend:"积分消费", refund:"积分退还", expire:"积分过期"};
+const FEEDBACK_CN = {good:"满意", bad:"不满意", pending:"待反馈", none:"未反馈", done:"已反馈", satisfied:"满意", unsatisfied:"不满意"};
+const STAPLE_CN = {noodle:"面食为主", rice:"米食为主", mixed:"米面均衡"};
+const TARGET_CN = {admin_users:"管理员账号", recommendation_logs:"推荐日志", content_security:"内容安全", feature_flags:"功能开关", support_tickets:"客服工单", points_transactions:"积分流水", knowledge:"知识库", system:"系统维护", flags:"功能开关", points:"积分管理", tickets:"客服工单", push:"推送任务", content:"内容审核", profile:"地域画像"};
+const ACTION_CN = {
+  ADMIN_LOGIN_OK:"管理员登录成功", CONTENT_REVIEW:"标记内容已审", MSG_SECCHECK_DEGRADED:"内容安全校验降级",
+  "knowledge.publish":"发布知识库版本", "flags.update":"修改功能开关", "points.adjust":"人工调分",
+  "system.reset-business":"重置业务数据", "POST /admin/knowledge/publish":"发布知识库版本",
+  "POST /admin/points/adjust":"人工调分", "POST /admin/system/reset-business":"重置业务数据"
+};
+const FLAG_META = {
+  diet_template_weight_loss:"减脂计划模板", diet_template_sugar_control:"控糖计划模板", diet_template_muscle_gain:"增肌计划模板",
+  hard_check_v1:"硬性约束校验（v1）", takeout_search:"外卖搜索（占位）", push_2130:"21:30 次日菜单推送"
+};
+const RULE_META = [
+  {k:"first_family", name:"首次创建家庭", desc:"新家庭创建成功后一次性发放", unit:"分 / 家庭"},
+  {k:"invite_member", name:"邀请成员加入", desc:"每成功邀请 1 位成员加入家庭", unit:"分 / 人"},
+  {k:"invite_new_user", name:"邀请新用户注册", desc:"每邀请 1 位新用户注册并加入家庭", unit:"分 / 人"},
+  {k:"login", name:"每日首次登录", desc:"每位成员每个自然日首次登录发放", unit:"分 / 天"},
+  {k:"login_daily_cap", name:"每日登录奖励上限", desc:"单个家庭每日登录奖励累计上限", unit:"分 / 天"},
+  {k:"login_daily_times", name:"每日登录计次上限", desc:"每日可计入登录奖励的次数", unit:"次 / 天"},
+  {k:"spend_enabled", name:"积分消费功能", desc:"是否允许家庭使用积分消费", unit:""},
+  {k:"refund_enabled", name:"积分退还功能", desc:"是否允许消费后退还积分", unit:""},
+  {k:"expire_enabled", name:"积分过期功能", desc:"是否启用积分到期清零", unit:""}
+];
+const KEY_CN = {
+  name:"名称", alias:"称呼", aliases:"别名", category:"分类", kcal:"热量(kcal)", protein:"蛋白质(g)", fat:"脂肪(g)", carb:"碳水(g)",
+  sodium:"钠(mg)", fiber:"膳食纤维(g)", purine:"嘌呤", gi:"升糖指数", role:"类别", meals:"适用餐次", steps:"步骤", duration:"耗时",
+  difficulty:"难度", cooking_method:"做法", description:"说明", ingredients:"食材", amount_g:"用量(g)", standard_name:"食材名",
+  video_url:"视频链接", video_title:"视频标题", video_message:"视频说明", per_dish:"单菜营养", band:"偏差", takeout:"外卖建议",
+  servings:"人数", dish_count:"菜品数", explanation:"营养配餐说明", estimate_band:"估算偏差", dedup:"去重", reason:"原因",
+  accepted:"入选菜品", replaced:"替换记录", valid:"校验结果", portion:"分餐", per_member:"成员分餐", share:"占比",
+  member_id:"成员编号", coefficient:"系数", nutrition:"营养校验", totals:"合计", missing_items:"缺失项", per_dish_reports:"单菜校验",
+  main_ingredients:"主料", at:"时间", username:"账号", trace_id:"追踪号", direction:"方向", input:"用户输入", output:"回复内容",
+  enabled:"启用", delta:"变动积分", family_id:"家庭编号", ticket_no:"工单号", action:"动作", payload:"配置内容", user_text:"用户原话",
+  category_id:"分类编号", priority:"优先级", content:"内容", reply:"回复", version:"版本", reason_text:"原因"
+};
+const KEY_CN_EXTRA = {region_code:"地域编码", staple:"主食类型", staple_cn:"主食", flavor:"口味", common:"常见菜品", note:"说明", source:"资料来源", source_url:"来源链接", label:"地域"};
+
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function asObj(v){ if(v==null) return {}; if(typeof v==="object") return v; try{ const p=JSON.parse(v); return p&&typeof p==="object"?p:{}; }catch{ return {}; } }
+function asArr(v){ if(Array.isArray(v)) return v; if(typeof v==="string"){ try{ const p=JSON.parse(v); return Array.isArray(p)?p:[]; }catch{ return []; } } return []; }
+function num(v, unit){ if(v==null||v==="") return "—"; const n=Number(v); if(!isFinite(n)) return esc(v); const s=Number.isInteger(n)?String(n):String(Math.round(n*10)/10); return s+(unit||""); }
+function fmtTime(v){ if(!v) return "—"; const d=new Date(v); if(isNaN(d.getTime())) return esc(String(v).slice(0,16).replace("T"," ")); const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+function shortId(v){ return v?String(v).slice(0,8):"—"; }
+function pill(text, cls){ return '<span class="pill '+(cls||"")+'">'+esc(text)+'</span>'; }
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+async function api(path,method="GET",body){const r=await fetch(API+path,{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN},body:body?JSON.stringify(body):undefined});const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{j={raw:txt}}if(!r.ok)throw new Error(j.message||j.code||("HTTP "+r.status));return j.data||j;}
+function has(m){return (ME?.permissions||[]).includes(m);}
+function modal(html){document.getElementById("modalRoot").innerHTML='<div class="mask"><div class="modal">'+html+'</div></div>';}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";}
+
+function humanVal(v){
+  if(v==null||v==="") return "—";
+  if(typeof v==="boolean") return v?"是":"否";
+  if(Array.isArray(v)){
+    if(!v.length) return "无";
+    return v.map(x=>{
+      if(x&&typeof x==="object"){ const n=x.name||x.alias||x.standard_name||x.key||x.label; if(n&&!x.steps&&!x.ingredients&&!x.role) return esc(n); }
+      return humanVal(x);
+    }).join("、");
+  }
+  if(typeof v==="object"){
+    const keys=Object.keys(v).filter(k=>v[k]!==null&&v[k]!==""&&v[k]!==undefined);
+    if(!keys.length) return "无";
+    return keys.map(k=>{
+      const lab=KEY_CN[k]||KEY_CN_EXTRA[k]||k;
+      let val=v[k];
+      if(k==="direction") val=val==="input"?"用户输入":val==="output"?"模型回复":val;
+      return esc(lab)+"："+humanVal(val);
+    }).join("；");
+  }
+  return esc(String(v));
+}
+function mealCn(m){ return MEAL_CN[m]||m||"—"; }
+function feedbackCn(f){ if(!f) return "未反馈"; return FEEDBACK_CN[f]||f; }
+
+// 高风险操作二次确认：先申请理由 token，再执行动作
+async function confirmAction(action,title,desc,run){
+  return new Promise(resolve=>{
+    modal('<h3>'+esc(title)+'</h3><div class="desc">'+esc(desc)+'</div><div class="field"><label>操作理由（不少于 4 个字，写入审计日志）</label><textarea id="cfReason" rows="3" placeholder="例如：根据客服工单 GD20261225001 核对后调整"></textarea></div><div class="modal-actions"><button class="btn btn-ghost" id="cfCancel">取消</button><button class="btn" id="cfOk">确认执行</button></div>');
+    document.getElementById("cfCancel").onclick=()=>{closeModal();resolve(false);};
+    document.getElementById("cfOk").onclick=async()=>{
+      const reason=document.getElementById("cfReason").value.trim();
+      if(reason.length<4){toast("请填写不少于 4 个字的操作理由");return;}
+      try{const c=await api("/auth/confirm","POST",{reason,action});closeModal();await run(c.confirm_token,reason);resolve(true);}
+      catch(e){toast(e.message);}
+    };
+  });
+}
+function table(rows,cols,emptyText="暂无数据"){
+  if(!rows||!rows.length)return '<div class="empty">'+esc(emptyText)+'</div>';
+  return '<div style="overflow:auto"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c.t)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c.f?c.f(r):esc(r[c.k]==null?"—":r[c.k]))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+function sourceCell(source, url){
+  if(!source) return '<span class="muted">—</span>';
+  const short = /USDA/i.test(source) ? "USDA FoodData Central（SR Legacy）" : (/中国食物成分表/.test(source) ? "中国食物成分表（第6版）" : source);
+  if(url) return '<a class="src-link" href="'+esc(url)+'" target="_blank" rel="noopener" title="'+esc(source)+'">'+esc(short)+' ↗</a>';
+  return esc(short);
+}
+function regionPayload(r){ return asObj(r.payload); }
+function regionCols(){
+  return [
+    {t:"地域",f:r=>{const p=regionPayload(r);return '<b>'+esc(p.label||r.region_code||"—")+'</b><div class="sub-code">编码：'+esc(r.region_code||"—")+'</div>';}},
+    {t:"主食",f:r=>{const p=regionPayload(r);return esc(p.staple_cn||STAPLE_CN[p.staple]||p.staple||"—");}},
+    {t:"口味",f:r=>esc(regionPayload(r).flavor||"—")},
+    {t:"常见菜品",f:r=>{const c=asArr(regionPayload(r).common);return c.length?esc(c.join("、")):'<span class="muted">—</span>';}},
+    {t:"说明",f:r=>esc(regionPayload(r).note||"—")},
+    {t:"资料来源",f:r=>{const p=regionPayload(r);const u=p.source_url&&/^https?:\/\//i.test(p.source_url)?p.source_url:"";const s=p.source||"";if(!s)return '<span class="muted">—</span>';return u?'<a class="src-link" href="'+esc(u)+'" target="_blank" rel="noopener" title="'+esc(s)+'">'+esc(s)+' ↗</a>':esc(s);}},
+    {t:"版本",k:"version"}
+  ];
+}
+function renderNutrition(nr){
+  nr=asObj(nr);
+  if(!Object.keys(nr).length) return '<span class="muted">暂无营养报告</span>';
+  const out=[];
+  const head=[];
+  if(nr.servings) head.push(nr.servings+" 人份");
+  if(nr.dish_count) head.push(nr.dish_count+" 道菜");
+  if(nr.kcal!=null) head.push("合计约 "+num(nr.kcal)+" kcal");
+  out.push('<div class="res-strong">'+esc(head.join(" · ")||"营养估算")+'</div>');
+  out.push('<div class="macro-line">蛋白质 '+num(nr.protein," g")+' · 脂肪 '+num(nr.fat," g")+' · 碳水 '+num(nr.carb," g")+' · 钠 '+num(nr.sodium," mg")+' · 膳食纤维 '+num(nr.fiber," g")+(nr.estimate_band?'<span class="muted">（估算偏差 '+esc(nr.estimate_band)+'）</span>':"")+'</div>');
+  const pd=asArr(nr.per_dish);
+  if(pd.length) out.push('<div class="dish-lines">'+pd.map(d=>'<span class="dish-chip">'+esc(d.name||"菜品")+' <b>'+num(d.kcal)+' kcal</b></span>').join("")+'</div>');
+  if(nr.explanation) out.push('<div class="explain-line"><span class="explain-lab">营养配餐说明</span>'+esc(nr.explanation)+'</div>');
+  if(nr.takeout) out.push('<div class="muted" style="margin-top:6px">外卖建议：'+humanVal(nr.takeout)+'</div>');
+  return out.join("");
+}
+function renderValidation(v){
+  v=asObj(v);
+  if(!Object.keys(v).length) return '<span class="muted">暂无校验报告</span>';
+  const out=[];
+  out.push(pill(v.valid===false?"校验未通过":"校验通过", v.valid===false?"bad":"ok"));
+  const dedup=asObj(v.dedup);
+  const acc=asArr(dedup.accepted);
+  let ded="去重："+(dedup.reason?esc(dedup.reason):"已完成");
+  if(acc.length) ded+="（入选 "+acc.length+" 道："+acc.map(x=>esc(x.name||"")).join("、")+"）";
+  out.push('<div class="kv-line" style="margin-top:6px">'+ded+'</div>');
+  const pm=asArr(asObj(v.portion).per_member);
+  if(pm.length) out.push('<div class="kv-line">分餐：'+pm.map(m=>esc(m.alias||"成员")+" "+(m.share!=null?Math.round(Number(m.share)*100)+"%":"")+(m.coefficient&&Number(m.coefficient)!==1?"（系数 "+esc(m.coefficient)+"）":"")).join("、")+'</div>');
+  const nut=asObj(v.nutrition), totals=asObj(nut.totals);
+  if(totals.kcal!=null) out.push('<div class="kv-line">营养复核：约 '+num(totals.kcal)+' kcal，蛋白质 '+num(totals.protein," g")+'，钠 '+num(totals.sodium," mg")+'</div>');
+  const miss=asArr(nut.missing_items);
+  out.push('<div class="kv-line">缺失营养项：'+esc(miss.length?miss.join("、"):"无")+'</div>');
+  return out.join("");
+}
+
+async function renderNav(){
+  document.getElementById("who").innerHTML='<span class="badge">'+esc(ROLE_CN[ME.role]||ME.role)+'</span> '+esc(ME.username);
+  document.getElementById("nav").innerHTML=MODULES.filter(m=>has(m.id)).map(m=>'<div class="nav-item '+(CUR===m.id?"active":"")+'" data-m="'+m.id+'"><span class="ico">'+m.ico+'</span><span class="txt">'+esc(m.name)+'</span></div>').join("");
+  document.querySelectorAll(".nav-item").forEach(el=>el.onclick=()=>{CUR=el.dataset.m;renderAll();});
+}
+async function renderAll(){
+  await renderNav();
+  const m=MODULES.find(x=>x.id===CUR)||MODULES[0];
+  document.getElementById("pageTitle").textContent=m.name;
+  const v=document.getElementById("view");
+  v.innerHTML='<div class="empty">加载中…</div>';
+  try{await ({dashboard:viewDashboard,knowledge:viewKnowledge,profile:viewProfile,flags:viewFlags,content:viewContent,points:viewPoints,push:viewPush,logs:viewLogs,tickets:viewTickets,system:viewSystem}[CUR])(v);}
+  catch(e){v.innerHTML='<div class="card"><div class="err">加载失败：'+esc(e.message)+'</div></div>';}
+}
+
+async function viewDashboard(v){
+  const d=await api("/dashboard?range="+STATE.range);
+  const cards=[
+    ["活跃家庭数", d.dau, "当前范围内状态正常的家庭"],
+    ["推荐生成数", d.rec_count, "当前范围内生成的菜单推荐"],
+    ["推送成功率", d.success_rate+"%", "成功送达占比"],
+    ["响应耗时（P50 / P90）", (d.p50_ms||0)+" / "+(d.p90_ms||0)+" ms", "菜单生成链路"],
+    ["服务降级率", d.degrade_rate, "降级请求占比"],
+    ["提醒完成率", (d.reminder_completion_rate||0)+"%", "共 "+d.reminder_total+" 条提醒"],
+    ["健康计划完成率", (d.plan_completion_rate||0)+"%", "共 "+d.plan_count+" 个计划"],
+    ["积分发放笔数", d.points_issued, "当前范围内发放记录"],
+    ["推送任务总数", d.push_tasks, "含待重试任务"]
+  ];
+  v.innerHTML='<div class="toolbar"><span>统计范围</span>'+["day","week","month"].map(r=>'<button class="btn btn-sm '+(STATE.range===r?"":"btn-ghost")+'" data-r="'+r+'">'+({day:"近 24 小时",week:"近 7 天",month:"近 30 天"}[r])+'</button>').join("")+'</div><div class="kpis">'+cards.map(c=>'<div class="kpi"><div class="k">'+c[0]+'</div><div class="v">'+esc(c[1])+'</div><div class="s">'+c[2]+'</div></div>').join("")+'</div><div class="card"><h3>指标口径说明</h3><p style="color:var(--muted);margin:0;font-size:13px;line-height:1.8">活跃家庭数：当前范围内状态正常的家庭数量；推荐生成数：当前范围内生成的菜单推荐条数；推送成功率：已成功送达的推送占全部推送的比例；响应耗时：菜单生成链路的 P50 / P90 耗时；服务降级率：触发降级兜底的请求占比；提醒完成率：已完成提醒数 ÷ 提醒总数；健康计划完成率：各健康计划完成率的平均值；积分发放笔数：当前范围内发放积分的记录数。</p></div>';
+  v.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{STATE.range=b.dataset.r;renderAll();});
+}
+
+async function viewKnowledge(v){
+  const kt=STATE.ktype||"food";
+  const d=await api("/knowledge?type="+kt+"&page="+STATE.page);
+  const tabBtn=[["food","食材营养库"],["region","地域画像"],["rule","饮食规则集"]].map(x=>'<button class="btn btn-sm '+(kt===x[0]?"":"btn-ghost")+'" data-k="'+x[0]+'">'+x[1]+'</button>').join("");
+  let body="", note="";
+  if(kt==="food"){
+    body=table(d.items||[],[
+      {t:"食物名称",f:r=>'<b>'+esc(r.name||"—")+'</b>'+(asArr(r.aliases).length?'<div class="sub-code">别名：'+esc(asArr(r.aliases).join("、"))+'</div>':"")},
+      {t:"分类",f:r=>esc(r.category||"—")},
+      {t:"热量 (kcal/100g)",f:r=>num(asObj(r.nutrients).kcal)},
+      {t:"蛋白质 (g)",f:r=>num(asObj(r.nutrients).protein)},
+      {t:"脂肪 (g)",f:r=>num(asObj(r.nutrients).fat)},
+      {t:"碳水 (g)",f:r=>num(asObj(r.nutrients).carb)},
+      {t:"钠 (mg)",f:r=>num(asObj(r.nutrients).sodium)},
+      {t:"数据来源",f:r=>sourceCell(r.source, r.source_url)}
+    ],"暂无食材营养数据");
+    note='<div class="note">数据口径：每 100 克可食部含量；热量由权威平台能量值按 1 kcal = 4.184 kJ 换算（保留整数）。营养数据来源于《中国食物成分表（标准版）第 6 版》/ 中国疾控中心营养与健康所食物营养成分查询平台，以及 USDA FoodData Central；点击「数据来源」可查看原始记录。</div>';
+  } else if(kt==="region"){
+    body=table(d.items||[], regionCols(), "暂无地域画像");
+    note='<div class="note">地域画像用于给不同地域家庭提供更贴近当地饮食习惯的菜品与口味参考，仅作为配餐方向，不替代医生或营养师建议。</div>';
+  } else {
+    body=table(d.items||[],[
+      {t:"版本",k:"version"},
+      {t:"硬性约束（项）",f:r=>{const a=asArr(r.hard_check_items);return a.length?esc(a.map(x=>x.name||x.fact_key||x.check_code||("编码 "+(x.check_code||""))).join("、")):'<span class="muted">暂无（0 项）</span>';}},
+      {t:"方向性偏好（项）",f:r=>{const a=asArr(r.directional_preferences);return a.length?esc(a.map(x=>x.name||x.label||x.code||humanVal(x)).join("、")):'<span class="muted">暂无（0 项）</span>';}},
+      {t:"营养目标",f:r=>{const o=asObj(r.nutrition_targets);return Object.keys(o).length?humanVal(o):'<span class="muted">暂无</span>';}},
+      {t:"完善状态",f:r=>{const s=r.completion_state||"—";return pill(s==="complete"||s==="completed"?"已完善":s==="shell"?"初始模板":s, s==="complete"||s==="completed"?"ok":"warn");}},
+      {t:"审核状态",f:r=>pill(r.review_status==="active"?"生效中":(r.review_status||"—"), r.review_status==="active"?"ok":"")}
+    ],"暂无饮食规则集");
+    note='<div class="note">饮食规则集按家庭保存，包含每位成员的硬性约束（过敏、疾病忌口、宗教饮食等）、方向性偏好与营养目标，配餐生成时会逐一校验。</div>';
+  }
+  v.innerHTML='<div class="card"><h3>知识库与规则版本</h3><div class="toolbar">'+tabBtn+'<span class="spacer"></span><span class="pill">共 '+(d.total!=null?d.total:(d.items||[]).length)+' 条</span><button class="btn btn-sm" id="pubBtn">发布新版本</button></div>'+body+note+'</div>';
+  v.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{STATE.ktype=b.dataset.k;STATE.page=1;renderAll();});
+  document.getElementById("pubBtn").onclick=()=>confirmAction("knowledge.publish","发布知识库版本","发布后新版本将进入灰度校验，请确认数据已复核",async(token,reason)=>{await api("/knowledge/publish","POST",{version:Date.now(),confirm_token:token,reason});toast("已提交发布");});
+}
+
+async function viewProfile(v){
+  const d=await api("/profile");
+  const tplCols=[{t:"计划类型",f:r=>'<b>'+esc(r.plan_type||"—")+'</b><div class="sub-code">'+esc(r.template_id||"")+'</div>'},{t:"核心目标",k:"core_goal"},{t:"饮食方向",k:"meal_direction"}];
+  v.innerHTML='<div class="card"><h3>地域饮食画像</h3><div class="hint" style="margin:0 0 12px">地域画像用于向不同地域家庭推荐更贴近当地饮食习惯的菜品与口味，仅作参考。</div>'+table(d.regions||[],regionCols(),"暂无地域画像")+'</div>'+
+    '<div class="card"><h3>健康计划模板</h3><div class="hint" style="margin:0 0 12px">创建健康计划时可选用的预设模板（对应家庭健康计划功能）。</div>'+table(d.templates||[],tplCols,"暂无健康计划模板")+'</div>';
+}
+
+async function viewFlags(v){
+  const d=await api("/flags");
+  const rows=d.items||[];
+  v.innerHTML='<div class="card"><h3>灰度与功能开关</h3><p class="hint" style="margin:0 0 12px">开关变更属于高风险操作，需填写操作理由并写入审计日志。</p>'+table(rows,[
+    {t:"功能开关",f:r=>'<b>'+esc(FLAG_META[r.key]||r.description||r.key)+'</b><div class="sub-code">编码：'+esc(r.key)+'</div>'},
+    {t:"说明",f:r=>esc(r.description||"—")},
+    {t:"状态",f:r=>'<span class="switch-wrap"><label class="switch"><input type="checkbox" data-key="'+esc(r.key)+'" '+(r.enabled?"checked":"")+'><span class="slider"></span></label><span>'+(r.enabled?"已开启":"已关闭")+'</span></span>'},
+    {t:"灰度规则",f:r=>{const o=asObj(r.gray_rule);return Object.keys(o).length?humanVal(o):'<span class="muted">全量生效（未设置灰度）</span>';}},
+    {t:"最近修改人",f:r=>esc(r.updated_by==="init"?"系统初始化":(r.updated_by||"—"))},
+    {t:"更新时间",f:r=>esc(fmtTime(r.updated_at))}
+  ])+'</div>';
+  v.querySelectorAll("input[type=checkbox][data-key]").forEach(cb=>cb.onchange=()=>{
+    const key=cb.dataset.key,want=cb.checked;
+    cb.checked=!want;
+    confirmAction("flags.update","切换功能开关："+(FLAG_META[key]||key),"将设置为"+(want?"启用":"停用")+"；请确认灰度范围已评估",async(token,reason)=>{
+      await api("/flags/"+encodeURIComponent(key),"PUT",{enabled:want,confirm_token:token,reason});toast("已更新开关");renderAll();
+    });
+  });
+}
+
+async function viewContent(v){
+  const d=await api("/content?page="+STATE.page);
+  const items=d.items||[];
+  const cards=items.map(r=>{
+    const meal=mealCn(r.meal_type);
+    return '<div class="review-card">'+
+      '<div class="review-head"><div><b>'+esc(r.served_date||"—")+'</b> '+pill(meal,"info")+' <span class="sub-code">编号 '+esc(shortId(r.id))+'</span></div>'+
+      '<div class="review-act"><span class="muted">用户反馈：'+esc(feedbackCn(r.feedback_state))+'</span><button class="btn btn-sm btn-ghost" data-id="'+esc(r.id)+'">标记已审</button></div></div>'+
+      '<div class="review-grid"><div><div class="cell-title">营养结果</div>'+renderNutrition(r.nutrition_report)+'</div>'+
+      '<div><div class="cell-title">校验结果</div>'+renderValidation(r.validation_report)+'</div></div></div>';
+  }).join("");
+  v.innerHTML='<div class="card"><h3>内容审核与推荐日志</h3><div class="toolbar"><span class="pill">共 '+(d.total||0)+' 条</span><span class="hint" style="margin:0">展示系统生成的营养结果与配餐校验结果，供运营核对。</span></div>'+(cards||'<div class="empty">暂无审核记录</div>')+'</div>';
+  v.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{await api("/content/review/"+b.dataset.id,"POST",{result:"approved"});toast("已标记审核通过");});
+}
+
+async function viewPoints(v){
+  const [rulesResp,tx]=await Promise.all([api("/points/rules"),api("/points?page="+STATE.page)]);
+  const rules=asObj(rulesResp.rules||rulesResp);
+  const ruleRows=RULE_META.map(m=>{
+    const val=rules[m.k];
+    let valHtml;
+    if(typeof val==="boolean") valHtml=pill(val?"已开启":"已关闭",val?"ok":"");
+    else if(val==null||val==="") valHtml='<span class="muted">未配置</span>';
+    else valHtml='<b>'+esc(val)+'</b> '+(m.unit?esc(m.unit):"");
+    return {k:m.k,name:m.name,desc:m.desc,valHtml};
+  });
+  const ruleTable=table(ruleRows,[
+    {t:"规则项",f:r=>'<b>'+esc(r.name)+'</b><div class="sub-code">编码：'+esc(r.k)+'</div>'},
+    {t:"当前值",f:r=>r.valHtml},
+    {t:"说明",f:r=>esc(r.desc)}
+  ]);
+  const txTable=table(tx.items||[],[
+    {t:"时间",f:r=>esc(fmtTime(r.created_at))},
+    {t:"家庭编号",f:r=>'<span title="'+esc(r.family_id||"")+'">'+esc(shortId(r.family_id))+'</span>'},
+    {t:"类型",f:r=>esc(TX_TYPE_CN[r.type]||r.type||"—")+'<div class="sub-code">'+esc(r.type||"")+'</div>'},
+    {t:"积分变动",f:r=>{const n=Number(r.amount);return '<b style="color:'+(n<0?"#c0392b":"#1f9a5f")+'">'+(n>0?"+":"")+esc(r.amount)+'</b>';}},
+    {t:"变动后余额",f:r=>esc(r.balance_after==null?"—":r.balance_after)},
+    {t:"说明",f:r=>esc(r.remark||"—")}
+  ],"暂无积分流水");
+  v.innerHTML='<div class="card"><h3>积分规则</h3><div class="hint" style="margin:0 0 12px">家庭积分发放与使用规则，当前值为系统生效配置。</div>'+ruleTable+'</div>'+
+    '<div class="card"><h3>积分流水</h3>'+txTable+'</div>'+
+    '<div class="card"><h3>人工调分</h3><p class="hint" style="margin:0 0 12px">仅用于工单补偿等人工调整；提交后写入积分流水与审计日志，余额不足时不允许扣减。</p>'+
+    '<div class="form-grid"><label>家庭 ID<input id="adjFamily" placeholder="输入家庭 ID（UUID）"></label><label>增减积分<input id="adjDelta" type="number" placeholder="正数为增加，负数为扣减"></label><label>关联工单号<input id="adjTicket" placeholder="如 GD20261225001"></label><label>调分原因<input id="adjReason" placeholder="填写调分原因（不少于4个字）"></label></div>'+
+    '<div class="form-actions"><button class="btn btn-sm" id="adjBtn">提交调分</button></div></div>';
+  document.getElementById("adjBtn").onclick=()=>confirmAction("points.adjust","人工调分","调分将写入积分流水并更新家庭积分余额",async(token,reason)=>{
+    const body={family_id:document.getElementById("adjFamily").value.trim(),delta:Number(document.getElementById("adjDelta").value),ticket_no:document.getElementById("adjTicket").value.trim(),reason:document.getElementById("adjReason").value.trim()||reason,confirm_token:token};
+    if(!body.family_id||!body.delta||!body.ticket_no){toast("请填写家庭 ID、增减积分与关联工单号");return;}
+    await api("/points/adjust","POST",body);toast("调分成功");renderAll();
+  });
+}
+
+function pushStatusPill(s){
+  const m=PUSH_STATUS_CN[s];
+  return m?pill(m[0],m[1]):pill(s||"—","");
+}
+async function viewPush(v){
+  const d=await api("/push?page="+STATE.page);
+  v.innerHTML='<div class="card"><h3>推送与任务</h3>'+table(d.items||[],[
+    {t:"计划时间",f:r=>esc(fmtTime(r.scheduled_at))},
+    {t:"供餐日期",f:r=>esc(r.serve_date||"—")},
+    {t:"状态",f:r=>pushStatusPill(r.status)},
+    {t:"重试次数",f:r=>esc(r.retry_count==null?"0":r.retry_count)},
+    {t:"失败原因",f:r=>esc(r.fail_reason||"—")},
+    {t:"推送内容",f:r=>'<div class="kv-line">'+humanVal(asObj(r.content))+'</div>'},
+    {t:"操作",f:r=>'<div class="row-actions"><button class="btn btn-sm btn-ghost" data-act="retry" data-id="'+esc(r.id)+'">重试</button><button class="btn btn-sm btn-ghost" data-act="cancel" data-id="'+esc(r.id)+'">取消</button></div>'}
+  ],"暂无推送任务")+'</div>';
+  v.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{await api("/push/"+b.dataset.act+"/"+b.dataset.id,"POST",{});toast("已提交");renderAll();});
+}
+
+function actionCn(a){
+  const s=String(a||"");
+  if(ACTION_CN[s]) return ACTION_CN[s];
+  if(s.startsWith("ADMIN_LOGIN_FAIL")) return "管理员登录失败";
+  if(s.startsWith("GET /admin")) return "查看数据";
+  if(s.startsWith("PUT /admin/flags")) return "修改功能开关";
+  if(s.startsWith("POST /admin/content/review")) return "标记内容已审";
+  if(s.startsWith("POST /admin/push/")) return "推送任务操作";
+  if(s.startsWith("POST /admin/tickets/")) return "客服工单操作";
+  return s||"—";
+}
+async function viewLogs(v){
+  const isAudit=STATE.ltype==="audit";
+  const d=await api("/logs?type="+(isAudit?"audit":"recommendation")+"&page="+STATE.page);
+  let cols;
+  if(isAudit){
+    cols=[
+      {t:"时间",f:r=>esc(fmtTime(r.created_at))},
+      {t:"操作",f:r=>'<b>'+esc(actionCn(r.action))+'</b><div class="sub-code">'+esc(r.action||"")+'</div>'},
+      {t:"操作对象",f:r=>esc(TARGET_CN[r.target_type]||r.target_type||"—")},
+      {t:"对象编号",f:r=>esc(r.target_id?String(r.target_id).slice(0,12):"—")},
+      {t:"详情",f:r=>{const o=asObj(r.after_data||r.before_data);return Object.keys(o).length?'<div class="kv-line">'+humanVal(o)+'</div>':'<span class="muted">—</span>';}}
+    ];
+  } else {
+    cols=[
+      {t:"时间",f:r=>esc(fmtTime(r.created_at))},
+      {t:"追踪号",f:r=>esc(r.trace_id||"—")},
+      {t:"家庭编号",f:r=>'<span title="'+esc(r.family_id||"")+'">'+esc(shortId(r.family_id))+'</span>'},
+      {t:"耗时",f:r=>r.latency_ms!=null?esc(r.latency_ms)+" ms":'<span class="muted">—</span>'},
+      {t:"用户原话",f:r=>esc(asObj(r.request).user_text||"—")},
+      {t:"动作",f:r=>esc(r.user_action||"—")}
+    ];
+  }
+  v.innerHTML='<div class="card"><h3>日志与追踪</h3><div class="toolbar">'+[["recommendation","推荐追踪"],["audit","管理审计"]].map(x=>'<button class="btn btn-sm '+(STATE.ltype===x[0]?"":"btn-ghost")+'" data-l="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'+table(d.items,cols,"暂无日志")+'</div>';
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{STATE.ltype=b.dataset.l;renderAll();});
+}
+
+function ticketStatusPill(s){ const m=TICKET_STATUS_CN[s]; return m?pill(m[0],m[1]):pill(s||"—",""); }
+function ticketPriorityPill(p){ const m=TICKET_PRIORITY_CN[p]; return m?pill(m[0],m[1]):pill(p||"—",""); }
+async function viewTickets(v){
+  const d=await api("/tickets?page="+STATE.page);
+  v.innerHTML='<div class="card"><h3>客服工单</h3><div class="form-grid" style="margin-bottom:14px"><label>家庭 ID（新建工单必填）<input id="tkFamily" placeholder="输入家庭 ID"></label><label>问题分类<input id="tkCat" placeholder="如：故障 / 建议 / 积分"></label><label>工单内容<input id="tkContent" placeholder="简要描述用户反馈的问题"></label></div><div class="form-actions" style="margin:0 0 14px"><button class="btn btn-sm" id="tkCreate">新建工单</button></div>'+table(d.items||[],[
+    {t:"创建时间",f:r=>esc(fmtTime(r.created_at))},
+    {t:"家庭编号",f:r=>'<span title="'+esc(r.family_id||"")+'">'+esc(shortId(r.family_id))+'</span>'},
+    {t:"分类",f:r=>esc(TICKET_CAT_CN[r.category]||r.category||"—")},
+    {t:"优先级",f:r=>ticketPriorityPill(r.priority)},
+    {t:"状态",f:r=>ticketStatusPill(r.status)},
+    {t:"内容",f:r=>'<div class="kv-line">'+esc(r.content||"—")+'</div>'},
+    {t:"操作",f:r=>'<div class="row-actions"><button class="btn btn-sm btn-ghost" data-act="reply" data-id="'+esc(r.id)+'">回复</button><button class="btn btn-sm btn-ghost" data-act="close" data-id="'+esc(r.id)+'">关闭</button></div>'}
+  ],"暂无工单")+'</div>';
+  document.getElementById("tkCreate").onclick=async()=>{await api("/tickets/create","POST",{family_id:document.getElementById("tkFamily").value.trim(),category:document.getElementById("tkCat").value.trim(),content:document.getElementById("tkContent").value.trim()});toast("已创建");renderAll();};
+  v.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.act==="close"){await api("/tickets/close/"+b.dataset.id,"POST",{});toast("已关闭");renderAll();return;}
+    modal('<h3>回复工单</h3><div class="field"><label>回复内容</label><textarea id="tkReply" rows="4" placeholder="填写回复给用户的处理说明"></textarea></div><div class="modal-actions"><button class="btn btn-ghost" id="rpCancel">取消</button><button class="btn" id="rpOk">发送</button></div>');
+    document.getElementById("rpCancel").onclick=closeModal;
+    document.getElementById("rpOk").onclick=async()=>{await api("/tickets/reply/"+b.dataset.id,"POST",{reply:document.getElementById("tkReply").value.trim(),status:"replied"});closeModal();toast("已回复");renderAll();};
+  });
+}
+
+async function viewSystem(v){
+  v.innerHTML='<div class="card"><h3>系统维护</h3><p style="color:var(--muted);font-size:13px;line-height:1.8">重置业务数据仅超级管理员可执行：会清空推荐日志、菜单历史、菜品反馈、次日预排、推送任务与候选缓存，不会删除家庭、成员、档案、健康计划与积分数据。执行前请先完成数据库备份。</p>'+
+  (ME.role==="super_admin"?'<button class="btn btn-danger" id="resetBtn">重置业务数据（高风险）</button>':'<span class="pill">仅超级管理员可执行此操作</span>')+'</div>';
+  const b=document.getElementById("resetBtn");
+  if(b)b.onclick=()=>confirmAction("system.reset-business","重置业务数据","此操作不可逆，仅清空业务推荐与推送记录；请确认已完成备份",async(token,reason)=>{
+    await api("/system/reset-business","POST",{confirm:true,confirm_token:token,reason});toast("业务数据已重置");
+  });
+}
+
+async function boot(){
+  if(!TOKEN){document.getElementById("login").classList.remove("hidden");return;}
+  try{ME=await api("/auth/me");document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");await renderAll();}
+  catch{TOKEN="";sessionStorage.removeItem("wb_admin_token");document.getElementById("login").classList.remove("hidden");}
+}
+document.getElementById("loginBtn").onclick=async()=>{
+  const err=document.getElementById("loginErr");err.textContent="";
+  const btn=document.getElementById("loginBtn");btn.disabled=true;
+  try{
+    const r=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value.trim(),password:document.getElementById("p").value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.message||"账号或密码错误");
+    TOKEN=j.token;sessionStorage.setItem("wb_admin_token",TOKEN);await boot();
+  }catch(e){
+    const msg=String(e && e.message || e);
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) err.textContent="无法连接后台接口（"+API+"）：请改用 "+SAME_ORIGIN_ADMIN+" 打开后台（同一账号密码），或检查本机网络/代理后重试";
+    else err.textContent=msg;
+  }finally{btn.disabled=false;}
+};
+document.getElementById("logout").onclick=()=>{TOKEN="";ME=null;sessionStorage.removeItem("wb_admin_token");document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden");};
+boot();
+</script>
+</body>
+</html>

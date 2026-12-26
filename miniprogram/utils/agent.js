@@ -8,7 +8,7 @@ function parseEvent(raw) {
   try { return JSON.parse(raw); } catch { return null; }
 }
 
-async function callAgent({ text, conversation_id, token }) {
+async function callAgent({ text, conversation_id, token, onProgress }) {
   const bot = wx.cloud.extend && wx.cloud.extend.AI && wx.cloud.extend.AI.bot;
   if (!bot || !bot.sendMessage) {
     throw Object.assign(new Error("AI 网关不可用，请升级基础库至 3.15.1+"), { code: "AGENT_GATEWAY_UNAVAILABLE" });
@@ -40,6 +40,11 @@ async function callAgent({ text, conversation_id, token }) {
     }
     if (ev.type === "CUSTOM" && ev.value) {
       const v = ev.value;
+      // 进度提示（仅真正出餐时服务端才下发）：透传给页面展示「正在为您配餐…」
+      if (v.type === "progress") {
+        if (typeof onProgress === "function") { try { onProgress(v.text || ""); } catch (e) { /* ignore */ } }
+        continue;
+      }
       if (v.type === "menu_card" || v.type === "conflict" || v.type === "fail_closed") menuCard = v;
     }
   }

@@ -5,5 +5,8 @@
   "scripts": {
     "sync:agent": "node scripts/sync-agent-runtime-deploy.cjs",
     "deploy:agent": "node scripts/deploy-agent.cjs"
+  },
+  "dependencies": {
+    "miniprogram-automator": "^0.13.0"
   }
 }

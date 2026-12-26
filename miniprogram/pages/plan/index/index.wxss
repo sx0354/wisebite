@@ -1,0 +1,67 @@
+.plan-page { padding-bottom: 48rpx; }
+.plan-head { display: flex; align-items: center; justify-content: space-between; padding: 10rpx 28rpx 18rpx; }
+.plan-head-title { font-size: 25rpx; font-weight: 600; color: #1f1f1f; }
+.plan-add { font-size: 22rpx; font-weight: 600; color: #1c8f66; background: #eaf8f2; border-radius: 28rpx; padding: 10rpx 22rpx; line-height: 1.2; }
+.plan-add:active { background: #d9f1e6; }
+
+.plan-card { position: relative; padding: 24rpx 26rpx 20rpx; }
+.plan-card.is-ended { opacity: .72; }
+.plan-top { display: flex; align-items: center; justify-content: space-between; }
+.plan-name { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.plan-type { font-size: 30rpx; font-weight: 700; color: #1f1f1f; }
+.plan-who { font-size: 21rpx; color: #1c8f66; background: #eaf8f2; border-radius: 18rpx; padding: 4rpx 14rpx; }
+.plan-status { font-size: 19rpx; color: #1c8f66; background: #eaf8f2; border-radius: 18rpx; padding: 5rpx 14rpx; flex-shrink: 0; }
+.plan-status.paused { color: #a97924; background: #fbf3e2; }
+.plan-status.ended { color: #9a9a9a; background: #f0f1f0; }
+.plan-goal { margin-top: 12rpx; font-size: 24rpx; color: #3a453f; line-height: 1.5; }
+.plan-period { margin-top: 6rpx; font-size: 20rpx; color: #9b9b9b; }
+.plan-dir { margin-top: 6rpx; font-size: 21rpx; color: #7d8a83; line-height: 1.55; }
+.plan-end { margin-top: 10rpx; font-size: 20rpx; color: #a5a5a5; }
+
+.stats { display: flex; gap: 12rpx; margin-top: 18rpx; }
+.stat { flex: 1; background: #f6f8f7; border-radius: 16rpx; padding: 12rpx 0 10rpx; text-align: center; }
+.sv { font-size: 28rpx; font-weight: 700; color: #1c8f66; line-height: 1.3; }
+.sl { font-size: 18rpx; color: #8b8b8b; margin-top: 2rpx; }
+.progress { height: 8rpx; background: #eef3f0; border-radius: 8rpx; margin-top: 14rpx; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #34b97d, #1f9d6b); border-radius: 8rpx; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 14rpx; }
+.badge { font-size: 19rpx; color: #a97924; background: #fbf3e2; border-radius: 20rpx; padding: 5rpx 14rpx; }
+
+.check-box { margin-top: 18rpx; padding: 18rpx 18rpx 16rpx; background: #f7fbf9; border-radius: 18rpx; border: 1rpx solid #e6f4ec; }
+.check-title { font-size: 23rpx; font-weight: 600; color: #2b3a33; }
+.check-sub { font-size: 19rpx; font-weight: 400; color: #9b9b9b; margin-left: 12rpx; }
+.meals { display: flex; gap: 12rpx; margin-top: 12rpx; flex-wrap: wrap; }
+.meals.in-field { flex: 1; margin-top: 0; }
+.meal { font-size: 21rpx; color: #5c6660; background: #f1f4f2; border-radius: 24rpx; padding: 9rpx 22rpx; }
+.meal.on { background: #2bb673; color: #fff; font-weight: 600; }
+.check-btn { margin-top: 16rpx; width: 100%; height: 64rpx; line-height: 64rpx; font-size: 24rpx; }
+
+.plan-ops { display: flex; justify-content: flex-end; gap: 28rpx; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #f2f0ea; }
+.op { font-size: 22rpx; color: #1c8f66; }
+.op-danger { color: #c8514a; }
+
+.plan-empty { padding: 34rpx 28rpx 28rpx; }
+.empty-title { font-size: 28rpx; font-weight: 700; color: #1f1f1f; }
+.empty-sub { margin-top: 10rpx; font-size: 21rpx; color: #8b8b8b; line-height: 1.65; }
+.tpl-row { display: flex; gap: 12rpx; margin-top: 22rpx; }
+.tpl-chip { flex: 1; background: #f7fbf9; border: 1rpx solid #e6f4ec; border-radius: 18rpx; padding: 16rpx 12rpx; }
+.tpl-chip:active { background: #eaf8f2; }
+.tpl-name { font-size: 24rpx; font-weight: 700; color: #1c8f66; }
+.tpl-goal { margin-top: 6rpx; font-size: 18rpx; color: #8b9991; line-height: 1.45; }
+
+.plan-note { padding: 8rpx 32rpx 28rpx; font-size: 19rpx; color: #a5a5a5; line-height: 1.65; }
+
+/* 弹层与表单（对齐提醒页样式） */
+.mask { position: fixed; inset: 0; background: rgba(20, 26, 22, 0.45); z-index: 99; display: flex; align-items: flex-end; }
+.sheet { width: 100%; box-sizing: border-box; background: #faf6ef; border-radius: 36rpx 36rpx 0 0; padding: 32rpx 30rpx calc(32rpx + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; }
+.sheet-title { font-size: 34rpx; font-weight: 700; color: #1a1a1a; }
+.sheet-close { font-size: 44rpx; line-height: 1; color: #9b9b9b; padding: 0 10rpx; }
+.sheet-tip { font-size: 22rpx; color: #8d8d8d; line-height: 1.6; margin-bottom: 18rpx; }
+.field { display: flex; align-items: center; background: #ffffff; border-radius: 20rpx; padding: 0 22rpx; min-height: 88rpx; margin-bottom: 14rpx; }
+.fl { width: 140rpx; font-size: 25rpx; color: #555555; flex-shrink: 0; }
+.fi { flex: 1; font-size: 26rpx; color: #222222; height: 88rpx; line-height: 88rpx; }
+.picker-val { font-size: 26rpx; color: #222222; line-height: 88rpx; }
+.save-btn { margin-top: 16rpx; width: 100%; }
+.tpl-tip { font-size: 20rpx; color: #9b9b9b; line-height: 1.6; padding: 2rpx 8rpx 4rpx; }

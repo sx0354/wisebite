@@ -1,19 +1,94 @@
-<view wx:if="{{card}}" class="menu-card">
-  <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 实时生成</view>
-  <view class="title">{{card.title}}</view>
-  <view class="summary">{{card.summary}}</view>
-  <view class="dishes">
-    <view wx:for="{{card.dishes}}" wx:key="name" class="dish">
-      <text class="name">{{item.name}}</text>
-      <text class="role">{{item.role}}</text>
-      <text class="kcal">{{item.kcal ? item.kcal+' kcal' : ''}}</text>
+<view wx:if="{{vm}}" class="mc-wrap">
+  <view class="menu-card">
+  <block wx:if="{{vm.isMenu}}">
+    <!-- 头部：餐次 · 人数 / 右侧总热量（自己做=整餐合计，点外卖=外卖那道菜的热量） -->
+    <view class="mc-head">
+      <view class="mc-title">{{vm.head_title}}</view>
+      <view wx:if="{{mode !== 'takeout' && vm.kcal_text}}" class="mc-kcal">{{vm.kcal_text}}</view>
+      <view wx:elif="{{mode === 'takeout' && vm.takeout && vm.takeout.dish.kcal != null}}" class="mc-kcal">约 {{vm.takeout.dish.kcal}} kcal</view>
     </view>
+    <view wx:if="{{mode !== 'takeout'}}" class="mc-sub-row">
+      <text class="ai-badge">✦ AI实时生成</text>
+      <text wx:if="{{vm.sub_text}}" class="mc-sub">{{vm.sub_text}} · 按人数配量</text>
+    </view>
+    <view wx:elif="{{mode === 'takeout' && vm.takeout}}" class="mc-sub">单人外卖 · 1 人份</view>
+
+    <!-- 单人餐：大厨 / 外卖 双入口（PRD 4.8，切换复用已算结果） -->
+    <view wx:if="{{vm.hasTakeout}}" class="mode-tabs">
+      <view class="mode-tab {{mode === 'self' ? 'on' : ''}}" data-m="self" bindtap="switchMode">大厨</view>
+      <view class="mode-tab {{mode === 'takeout' ? 'on' : ''}}" data-m="takeout" bindtap="switchMode">外卖</view>
+    </view>
+
+    <block wx:if="{{mode === 'self'}}">
+      <!-- 每道菜：菜名+热量 / 换一下 + 制作方法（理由统一在下方「营养配餐说明」中，点菜品进入做法详情页） -->
+      <view class="dishes">
+        <view wx:for="{{vm.dishes}}" wx:key="name" class="dish" data-idx="{{index}}" data-name="{{item.name}}" bindtap="onDishTap">
+          <view class="dish-head">
+            <text wx:if="{{item.role_label}}" class="role {{item.role_cls}}">{{item.role_label}}</text>
+            <text class="name">{{item.name}}</text>
+            <text class="kcal">{{item.kcal != null ? item.kcal + ' kcal' : '-- kcal'}}</text>
+          </view>
+          <view class="dish-btns">
+            <view wx:if="{{!locked}}" class="dbtn {{swapping === item.name ? 'busy' : ''}}" data-idx="{{index}}" data-name="{{item.name}}" catchtap="onSwapDish">{{swapping === item.name ? '换菜中…' : '换一下'}}</view>
+            <view class="dbtn" data-idx="{{index}}" data-name="{{item.name}}" catchtap="onMethod">制作方法</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 五项营养合计 + 营养估算说明（紧随各营养值下方），数值在上、单位在下，与原型一致 -->
+      <view wx:if="{{vm.hasNutri}}" class="nutri-grid">
+        <view class="nutri-item"><view class="nv">{{vm.ns.protein != null ? vm.ns.protein : '--'}}</view><view class="nl">蛋白 g</view></view>
+        <view class="nutri-item"><view class="nv">{{vm.ns.fat != null ? vm.ns.fat : '--'}}</view><view class="nl">脂肪 g</view></view>
+        <view class="nutri-item"><view class="nv">{{vm.ns.carb != null ? vm.ns.carb : '--'}}</view><view class="nl">碳水 g</view></view>
+        <view class="nutri-item"><view class="nv">{{vm.ns.sodium != null ? vm.ns.sodium : '--'}}</view><view class="nl">钠 mg</view></view>
+        <view class="nutri-item"><view class="nv">{{vm.ns.fiber != null ? vm.ns.fiber : '--'}}</view><view class="nl">纤维 g</view></view>
+      </view>
+      <view wx:if="{{vm.hasNutri}}" class="nutri-line">营养为估算值 · 偏差约 {{vm.ns.estimate_band || '±20%'}}</view>
+
+      <!-- 营养配餐说明：整段文字（换一下后同步刷新，末尾会注明替换了哪道菜） -->
+      <view wx:if="{{vm.explanation}}" class="explain-box">
+        <view class="explain-title">营养配餐说明</view>
+        <view class="explain">{{vm.explanation}}</view>
+      </view>
+    </block>
+
+    <!-- 点外卖模式：单人外卖推荐（一道菜，1 人份，同样有推荐说明） -->
+    <block wx:else>
+      <view class="takeout-card" wx:if="{{vm.takeout}}">
+        <view class="to-head">
+          <view class="to-name">{{vm.takeout.dish.name}}</view>
+          <view class="to-kcal">{{vm.takeout.dish.kcal != null ? '约 ' + vm.takeout.dish.kcal + ' kcal' : ''}}</view>
+        </view>
+        <view class="to-meta">{{vm.takeout.dish.portion || '1 人份'}} · 单人外卖 · 一道菜</view>
+        <view wx:if="{{vm.takeout.dish.flavor_options.length}}" class="to-flavors">
+          <text class="to-flavor-lab">口味可调</text>
+          <text wx:for="{{vm.takeout.dish.flavor_options}}" wx:key="*this" class="to-flavor">{{item}}</text>
+        </view>
+        <view wx:if="{{vm.takeout.reason}}" class="reason-box">
+          <view class="explain-title">外卖推荐理由</view>
+          <view class="explain">{{vm.takeout.reason}}</view>
+        </view>
+        <view class="to-note">外卖功能近期推出，暂不支持下单；商户、距离与价格将在接入后呈现。</view>
+      </view>
+      <view wx:else class="to-note">当前没有合适的外卖推荐，可切换到「大厨」查看本餐搭配。</view>
+    </block>
+
+    <!-- 操作区：食材清单 / 查找外卖（近期推出） -->
+    <view class="actions">
+      <button class="act-btn {{mode === 'takeout' ? 'act-disabled' : ''}}" bindtap="onShoppingList">食材清单</button>
+      <button class="act-btn act-soon" bindtap="onTakeout">
+        <text class="soon-main">查找外卖</text>
+        <text class="soon-tag">近期推出</text>
+      </button>
+    </view>
+    <view wx:if="{{mode === 'self'}}" class="flavor-hint">吃完后可对麦克风说“{{vm.firstDish}}太咸 / 太淡”补充口味</view>
+  </block>
+
+  <block wx:else>
+    <view class="mc-title">{{vm.title}}</view>
+    <view wx:if="{{vm.message}}" class="warn">{{vm.message}}</view>
+  </block>
   </view>
-  <view wx:if="{{card.nutrition_summary}}" class="nutri">合计约 {{card.nutrition_summary.kcal}} kcal · 估算误差 {{card.nutrition_summary.estimate_band}}</view>
-  <view wx:if="{{card.type === 'conflict' || card.type === 'fail_closed'}}" class="warn">{{card.message}}</view>
-  <view class="disclaimer">{{card.disclaimer || '营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准'}}</view>
-  <view class="actions">
-    <button class="btn-green" bindtap="onOpenMenu">查看详情</button>
-    <button class="btn-ghost" bindtap="onShoppingList">食材清单</button>
-  </view>
+  <!-- AI 说明：在卡片框外、紧贴框底部靠右 -->
+  <view wx:if="{{vm.isMenu}}" class="ai-note">AI实时生成，不替代医生诊断与处方</view>
 </view>

@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>知食AI管家 · 原型图（2026-12-25 修订）</title>
+<style>
+  :root{
+    --bg:#faf6ef; --green:#2bb673; --green-d:#1c8f66; --green-soft:#e6f7f0; --ink:#1f1f1f;
+    --muted:#8b8b8b; --line:#f0ece5; --warn:#d47a2a; --blue:#5478b8; --page:#eef1f2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--page);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:26px 26px 60px;}
+  .doc-head h1{font-size:22px;margin:0 0 6px;}
+  .doc-head p{margin:0 0 22px;font-size:13px;color:#5a6570;line-height:1.7;}
+  .grid{display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start;}
+
+  /* 每一张“截图”：上方标题条 + 手机/卡片 */
+  .shot{width:375px;}
+  .cap{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px;}
+  .cap-t{font-size:13px;font-weight:700;color:#1f2a24;letter-spacing:.2px;}
+  .cap-r{font-size:10px;color:#8a949b;white-space:nowrap;}
+  .phone{width:375px;background:var(--bg);border-radius:30px;border:1px solid #e3ded2;box-shadow:0 10px 28px rgba(20,40,30,.10);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600;color:#1f1f1f;flex-shrink:0;}
+  .statusbar .r{font-size:10px;letter-spacing:1px;color:#333;}
+  .pbody{flex:1;position:relative;overflow:hidden;}
+  .pbody.tab-pad{padding-bottom:74px;}
+  .pbody.chat-pad{padding-bottom:136px;}
+  .pbody.chat-pad-lg{padding-bottom:188px;}
+
+  /* 品牌栏 */
+  .brandbar{display:flex;align-items:center;padding:8px 13px 7px;}
+  .logo{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brandtext{margin-left:7px;min-width:0;}
+  .brand-name{font-size:14px;font-weight:600;line-height:1.3;}
+  .brand-sub{font-size:10px;color:#9b9b9b;margin-top:1px;}
+  .aiflag{margin-left:auto;display:flex;align-items:center;gap:3px;font-size:10px;color:#8e8e8e;white-space:nowrap;}
+  .aiflag img{width:11px;height:11px;}
+
+  /* 卡片与文字 */
+  .card{background:#fff;border-radius:11px;padding:12px 13px;margin:0 12px 9px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .h{font-size:15px;font-weight:600;line-height:1.4;}
+  .h2{font-size:13px;font-weight:600;line-height:1.4;}
+  .meta{font-size:11px;color:var(--muted);line-height:1.65;margin-top:3px;}
+  .row{display:flex;align-items:center;}
+  .row-between{display:flex;align-items:center;justify-content:space-between;}
+  .divider{height:1px;background:var(--line);margin:9px 0;}
+  .section-title{font-size:13px;font-weight:600;padding:6px 15px 7px;}
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--green-soft);color:var(--green-d);margin-left:5px;vertical-align:middle;font-weight:500;}
+  .tag-warn{background:#fff2e6;color:var(--warn);}
+  .tag-soft{background:#eef4ff;color:var(--blue);}
+  .tag-dark{background:#1f2a24;color:#fff;}
+  .arrow{color:#b5b5b5;font-size:14px;}
+  .disclaimer{font-size:10px;color:#a0a0a0;line-height:1.6;padding:6px 16px 10px;text-align:center;}
+  .btn-mini{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 11px;border-radius:14px;background:#eaf8f2;color:var(--green-d);font-size:11px;font-weight:500;border:none;flex-shrink:0;}
+  .btn-green{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:20px;background:var(--green);color:#fff;font-size:13px;font-weight:600;border:none;}
+  .btn-line{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:16px;background:#fff;border:1px solid #dfe6e2;color:#2b3a33;font-size:12px;font-weight:500;}
+  .btn-dark{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:16px;background:#1f2a24;color:#fff;font-size:12px;font-weight:600;}
+  .switch{width:40px;height:24px;border-radius:12px;background:var(--green);position:relative;flex-shrink:0;}
+  .switch::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+  .switch.off{background:#d8d8d8;}
+  .switch.off::after{right:auto;left:2px;}
+
+  /* 底部悬浮 tabbar */
+  .tabbar{position:absolute;left:12px;right:12px;bottom:10px;height:54px;background:#fff;border-radius:27px;box-shadow:0 5px 17px rgba(43,182,115,.16);display:flex;align-items:center;padding:0 5px;z-index:20;}
+  .tabitem{flex:1;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:23px;color:#9a9a9a;font-size:10px;}
+  .tabitem img{width:19px;height:19px;opacity:.45;}
+  .tabitem.on{background:#eaf8f2;color:#1fa572;font-weight:600;}
+  .tabitem.on img{opacity:1;}
+
+  /* 档案页 */
+  .mtabs{display:flex;gap:8px;padding:4px 13px 10px;flex-wrap:wrap;}
+  .mtab{padding:5px 13px;border-radius:15px;background:#fff;border:1px solid #e9e4d8;font-size:12px;color:#5c5c5c;}
+  .mtab.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+  .profile-top{text-align:center;padding:16px 13px 14px;background:linear-gradient(180deg,#f2fbf6 0%,#fff 55%);}
+  .avatar-wrap{width:78px;height:78px;margin:0 auto 8px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 10px rgba(43,182,115,.18);background:#eaf8f2;}
+  .avatar-wrap img{width:100%;height:100%;display:block;object-fit:cover;}
+  .pname{font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .pmeta{font-size:11px;color:#8b8b8b;margin-top:4px;}
+  .metrics{display:flex;gap:7px;margin:12px 0 11px;}
+  .metric{flex:1;background:#f6f8f7;border-radius:9px;padding:9px 0 7px;}
+  .mv{font-size:18px;font-weight:700;line-height:1.2;}
+  .ml{font-size:9.5px;color:#9b9b9b;margin-top:2px;}
+  .profile-btns{display:flex;gap:8px;}
+  .pbtn{flex:1;height:34px;border-radius:17px;border:1px solid #dfece6;background:#eef8f3;color:var(--green-d);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .pbtn-main{background:#e9f7f1;}
+  .rule-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12px;color:#333;}
+  .rule-ops{display:flex;gap:9px;font-size:10.5px;}
+  .op-g{color:var(--green-d);}
+  .op-w{color:var(--warn);}
+  .op-r{color:#c7564f;}
+  .photo-btns{display:flex;gap:8px;margin-top:9px;}
+  .photo-btns .btn-mini{flex:1;height:30px;font-size:11px;background:#f3f8f5;border:1px solid #e4efe9;color:#3a4a42;}
+
+  /* 对话首页 */
+  .hero{padding:12px 13px 6px;}
+  .hero-title{font-size:18px;font-weight:700;letter-spacing:.2px;line-height:1.35;}
+  .hero-sub{font-size:10.5px;color:#9b9b9b;margin-top:5px;}
+  .guides{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+  .guide{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:10px 11px;box-shadow:0 2px 8px rgba(43,182,115,.06);}
+  .guide img{width:22px;height:22px;flex-shrink:0;}
+  .guide-t{flex:1;font-size:12.5px;font-weight:600;}
+  .all-toggle{font-size:11px;color:#9b9b9b;text-align:center;padding:11px 0 5px;}
+  .all-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px;}
+  .all-item{background:#fff;border-radius:11px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:#4a5550;box-shadow:0 2px 8px rgba(43,182,115,.05);}
+  .all-item img{width:22px;height:22px;}
+  .quick-float{position:absolute;right:14px;bottom:128px;z-index:15;display:flex;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:6px 11px;font-size:12px;font-weight:600;color:#2b3a33;box-shadow:0 4px 14px rgba(43,182,115,.18);}
+  .quick-float img{width:13px;height:13px;}
+  .composer{position:absolute;left:0;right:0;bottom:66px;height:58px;background:var(--bg);border-top:1px solid rgba(0,0,0,.04);display:flex;align-items:center;gap:7px;padding:0 13px 4px;z-index:10;}
+  .cicon{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.05);flex-shrink:0;}
+  .cicon img{width:20px;height:20px;}
+  .hold{flex:1;height:38px;border-radius:19px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#4a5550;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .hold.active{background:#e9f7f1;color:var(--green-d);font-weight:600;}
+
+  /* 对话消息气泡 + 菜单卡 */
+  .chat-body{padding:6px 0 0;}
+  .bubble-row{display:flex;justify-content:flex-end;padding:0 13px 10px;}
+  .bubble{background:#e8f4fd;color:#1f3a52;font-size:12.5px;line-height:1.55;padding:8px 11px;border-radius:12px 12px 3px 12px;max-width:78%;}
+  .msg-time{font-size:9.5px;color:#b0b0b0;text-align:right;padding:0 14px 8px;}
+  .mc-wrap{padding:0 12px 6px;}
+  .menu-card{background:#fff;border-radius:14px;padding:13px 13px 12px;box-shadow:0 3px 14px rgba(43,182,115,.08);}
+  .mc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .mc-title{font-size:16px;font-weight:700;}
+  .mc-kcal{font-size:12px;font-weight:600;color:var(--warn);white-space:nowrap;}
+  .mc-sub{font-size:10px;color:#9b9b9b;margin-top:3px;}
+  .dishes{margin-top:10px;}
+  .dish{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #f4f1ea;font-size:13px;}
+  .dish:first-child{border-top:none;}
+  .role{font-size:9.5px;padding:1px 6px;border-radius:7px;flex-shrink:0;font-weight:500;}
+  .r-meat{background:#fdeeee;color:#c05a4f;}
+  .r-veg{background:#e8f7ef;color:#1c8f66;}
+  .r-soup{background:#eaf1fb;color:#4c6fa8;}
+  .r-staple{background:#fdf3e2;color:#b47722;}
+  .r-side{background:#f1f1f1;color:#6a6a6a;}
+  .dish .name{font-weight:600;color:#222;}
+  .dish .kcal{margin-left:auto;font-size:11.5px;color:#5d6661;}
+  .nutri-grid{display:flex;gap:5px;margin-top:11px;}
+  .nutri-item{flex:1;background:#f6f8f7;border-radius:8px;padding:7px 1px 5px;text-align:center;}
+  .nv{font-size:12.5px;font-weight:700;line-height:1.2;}
+  .nl{font-size:8.5px;color:#9b9b9b;margin-top:2px;white-space:nowrap;}
+  .nutri-line{font-size:9.5px;color:#b0b0b0;margin-top:5px;}
+  .reason-box{margin-top:10px;padding-top:9px;border-top:1px solid #f1ede4;}
+  .explain-title{font-size:12px;font-weight:600;color:#2b3a33;margin-bottom:4px;}
+  .reason-line{font-size:11.5px;color:#5f6863;line-height:1.75;}
+  .actions{display:flex;gap:8px;margin-top:11px;}
+  .act-btn{flex:1;height:36px;border-radius:19px;background:#eaf8f2;color:var(--green-d);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px;}
+  .act-btn.act-disabled{opacity:.45;}
+  .soon-main{font-size:12.5px;font-weight:600;}
+  .soon-tag{font-size:8.5px;color:#a3b0a8;background:#f2f5f3;border-radius:6px;padding:1px 4px;}
+  .flavor-hint{font-size:9.5px;color:#b3b3b3;text-align:center;margin-top:8px;}
+  .ai-note{font-size:9.5px;color:#a8a8a8;text-align:right;padding:2px 4px 0;}
+
+  /* 记录页 */
+  .query-card{padding:10px 11px 9px;}
+  .query-row{display:flex;align-items:center;gap:8px;background:#faf8f4;border:1px solid #efeae0;border-radius:18px;padding:0 6px 0 12px;height:36px;}
+  .query-ipt{flex:1;font-size:12px;color:#a6a6a6;}
+  .query-voice{width:27px;height:27px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;}
+  .query-voice img{width:15px;height:15px;filter:brightness(0) invert(1);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .chip{font-size:10.5px;color:#4f5a55;background:#f2f5f3;border-radius:12px;padding:4px 9px;}
+  .vital-list{background:#fff;border-radius:11px;margin:0 12px 9px;padding:2px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .vital-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #f4f1ea;font-size:12px;}
+  .vital-row:first-child{border-top:none;}
+  .vital-date{color:#8b8b8b;}
+  .vital-val{color:#1f1f1f;font-weight:600;}
+  .btns{display:flex;gap:7px;margin-top:9px;}
+  .empty{text-align:center;color:#8f8f8f;font-size:12px;padding:22px 18px 14px;line-height:1.7;}
+  .vital-row3{display:flex;gap:7px;padding:0 13px 6px;}
+  .vital-row3 .btn-mini{flex:1;height:34px;border-radius:17px;font-size:12px;background:#eaf8f2;color:var(--green-d);}
+  .vital-row3 .btn-ghost{flex:1;height:34px;border-radius:17px;font-size:12px;background:#fff;border:1px solid #e3ece7;color:#3a4a42;display:flex;align-items:center;justify-content:center;}
+  .empty-tip{font-size:10.5px;color:#9b9b9b;text-align:center;padding:4px 24px 12px;line-height:1.7;}
+
+  /* 家庭页 */
+  .fid-row{display:flex;align-items:center;justify-content:space-between;margin:4px 0;}
+  .fid{font-size:17px;font-weight:700;color:var(--green-d);letter-spacing:.5px;}
+  .qr-box{margin-top:9px;background:#faf8f4;border-radius:10px;padding:11px 10px;text-align:center;}
+  .qr{width:112px;height:112px;margin:0 auto 6px;background:#fff;border-radius:6px;padding:5px;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);}
+  .qr i{display:block;}
+  .qr i.b{background:#20262a;}
+  .code{font-size:15px;font-weight:700;letter-spacing:2px;color:#1f2a24;margin:2px 0;}
+  .qr-btns{display:flex;gap:8px;margin:8px 0 6px;}
+  .qr-btns .btn-ghost,.qr-btns .btn-green{flex:1;height:34px;border-radius:17px;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .qr-btns .btn-ghost{background:#fff;border:1px solid #e3ece7;color:#3a4a42;font-weight:500;}
+  .qr-btns .btn-green{background:var(--green);color:#fff;font-weight:600;}
+  .jr-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+  .jr-btns{display:flex;gap:6px;}
+  .jr-reject{background:#fff;border:1px solid #f0d9d5;color:#c7564f;}
+  .mini-avatar{width:34px;height:34px;border-radius:50%;background:#f1f8f4;margin-right:9px;flex-shrink:0;}
+
+  /* 提醒 / 推送 / 设置 */
+  .addbar{padding:0 13px 10px;display:flex;}
+  .addbar .btn-green{height:34px;font-size:12.5px;padding:0 15px;border-radius:17px;}
+  .rem-btn-row{display:flex;gap:7px;margin-top:9px;}
+  .rem-note{font-size:10px;color:#a5a5a5;line-height:1.65;padding:4px 16px 8px;}
+  .kv-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:11px 0;border-top:1px solid #f4f1ea;}
+  .kv-row:first-child{border-top:none;}
+  .kv-val{font-weight:600;}
+  .tip-box{font-size:10.5px;color:#7d8a83;background:#f1f6f3;border-radius:10px;margin:0 12px 10px;padding:9px 11px;line-height:1.7;}
+  .danger-btn{display:flex;align-items:center;justify-content:center;height:36px;border-radius:18px;background:#fff;border:1px solid #f0d9d5;color:#c7564f;font-size:12.5px;font-weight:600;margin:2px 12px 10px;}
+
+  /* 菜单详情页 */
+  .tabs{display:flex;gap:18px;padding:4px 15px 9px;}
+  .tab{font-size:13px;color:#8a8a8a;padding-bottom:5px;border-bottom:2px solid transparent;}
+  .tab.on{color:var(--green-d);font-weight:700;border-color:var(--green);}
+  .hero{padding:4px 14px 10px;}
+  .hero-row{display:flex;align-items:baseline;justify-content:space-between;}
+  .hero-title{font-size:17px;font-weight:700;}
+  .hero-kcal{font-size:11.5px;font-weight:600;color:var(--warn);}
+  .hero-sub{font-size:10.5px;color:#9b9b9b;margin-top:3px;}
+  .mode-tabs{display:flex;background:#fff;border-radius:11px;margin:0 12px 9px;padding:3px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .mode-tab{flex:1;height:31px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#7c8680;}
+  .mode-tab.on{background:var(--green);color:#fff;font-weight:600;}
+  .dish-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:11px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .dish-head{display:flex;align-items:center;gap:6px;}
+  .dish-name{font-size:14.5px;font-weight:700;}
+  .dish-kcal{margin-left:auto;font-size:11.5px;color:#5d6661;}
+  .block{margin-top:9px;}
+  .block-title{font-size:11.5px;font-weight:600;color:#3a453f;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+  .soft-tag{font-size:9px;font-weight:500;color:#5478b8;background:#eef4ff;border-radius:7px;padding:1px 5px;}
+  .ing-list{display:flex;flex-wrap:wrap;gap:5px;}
+  .ing{font-size:10.5px;color:#5c6660;background:#f6f8f7;border-radius:8px;padding:4px 8px;}
+  .step{display:flex;gap:6px;font-size:11.5px;color:#5c6660;line-height:1.65;margin-top:4px;}
+  .step-no{width:15px;height:15px;border-radius:50%;background:#eaf8f2;color:var(--green-d);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .nutri-card{margin:0 12px 9px;padding:11px 13px;}
+  .nutri-est{font-size:9.5px;color:#b0b0b0;margin-top:6px;}
+  .explain-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:11px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .explain-text{font-size:11.5px;color:#5f6863;line-height:1.75;}
+  .takeout-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:12px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .to-head{display:flex;align-items:baseline;justify-content:space-between;}
+  .to-name{font-size:15px;font-weight:700;}
+  .to-kcal{font-size:11.5px;font-weight:600;color:var(--warn);}
+  .to-meta{font-size:11px;color:#8b8b8b;margin-top:3px;}
+  .to-flavors{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap;}
+  .to-flavor-lab{font-size:10.5px;color:#9b9b9b;}
+  .to-flavor{font-size:10.5px;color:#4f5a55;background:#f2f5f3;border-radius:10px;padding:3px 8px;}
+  .to-note{font-size:10px;color:#a5a5a5;line-height:1.65;padding:2px 15px 6px;}
+
+  /* 食材清单 */
+  .shop-toggle{display:flex;gap:7px;padding:0 13px 9px;}
+  .seg{font-size:11.5px;padding:5px 12px;border-radius:14px;background:#fff;color:#5c6660;border:1px solid #ece7dc;}
+  .seg.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+  .shop-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:11px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .shop-summary{background:#f1faf5;border-radius:9px;padding:9px 10px;}
+  .shop-title-row{display:flex;align-items:baseline;justify-content:space-between;}
+  .shop-title{font-size:13.5px;font-weight:700;}
+  .shop-line1{font-size:10.5px;color:var(--green-d);font-weight:600;}
+  .shop-line2{font-size:10.5px;color:#7e8a84;margin-top:3px;}
+  .shop-line3{font-size:9.5px;color:#9aa59f;margin-top:3px;line-height:1.6;}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;padding:10px 0 3px;}
+  .shop-head-title{font-size:11.5px;font-weight:600;}
+  .shop-all{font-size:10.5px;color:var(--green-d);}
+  .shop-row{display:flex;gap:8px;padding:8px 0;border-top:1px solid #f4f1ea;}
+  .cbox{width:15px;height:15px;border-radius:4px;border:1.5px solid #cfd8d3;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+  .cbox.on{background:var(--green);border-color:var(--green);}
+  .shop-main{flex:1;min-width:0;}
+  .shop-line{display:flex;justify-content:space-between;gap:8px;}
+  .shop-name{font-size:12px;font-weight:600;}
+  .shop-amt{font-size:11px;color:var(--warn);white-space:nowrap;}
+  .shop-use{font-size:9.5px;color:#9b9b9b;margin-top:2px;}
+  .copy-btn{display:flex;align-items:center;justify-content:center;height:36px;border-radius:19px;background:var(--green);color:#fff;font-size:12.5px;font-weight:600;margin:0 12px 8px;}
+  .shop-foot{font-size:9.5px;color:#a8a8a8;text-align:center;padding:0 16px 8px;}
+
+  /* 语音遮罩 */
+  .voice-mask{position:absolute;inset:0;background:rgba(20,30,25,.55);display:flex;align-items:center;justify-content:center;z-index:30;}
+  .voice-box{width:270px;background:#fff;border-radius:16px;padding:18px 16px 14px;text-align:center;}
+  .voice-title{font-size:15px;font-weight:700;}
+  .voice-tip{font-size:11px;color:#8b8b8b;line-height:1.7;margin:8px 0 13px;}
+
+  /* 卡片型截图（非整屏） */
+  .panel{width:375px;background:#f4f6f7;border-radius:14px;padding:14px 13px;border:1px solid #e3e9e6;}
+  .ptitle{font-size:15px;font-weight:700;margin:0 0 3px;}
+  .psub{font-size:11px;color:#8a949b;margin:0 0 11px;}
+  .pcard{background:#fff;border-radius:12px;padding:13px 13px 12px;box-shadow:0 2px 10px rgba(43,182,115,.08);}
+  .pfoot{font-size:10px;color:#98a29d;line-height:1.65;margin-top:9px;}
+  .confirm-row{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;}
+  .confirm-row .k{font-weight:600;}
+  .confirm-val{font-weight:700;color:#1f2a24;}
+  .confirm-val small{font-weight:500;font-size:10.5px;color:#8b8b8b;margin-left:3px;}
+  .flag-note{font-size:10.5px;color:var(--warn);margin-top:4px;}
+  .pbtn-row{display:flex;gap:8px;margin-top:11px;}
+  .pbtn-row .btn-green{flex:1.4;height:34px;font-size:12.5px;border-radius:17px;}
+  .pbtn-row .btn-line{flex:1;height:34px;}
+  .change-bar{background:#fff8ee;border:1px solid #f8e6cc;border-radius:9px;padding:7px 10px;font-size:11px;color:#a86a25;margin:9px 0 10px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+
+  /* 单图渲染模式 */
+  body.single{padding:0;background:var(--page);}
+  body.single .doc-head{display:none;}
+  body.single .grid{display:block;}
+  body.single .shot{display:none;}
+  body.single .shot.active{display:block;width:375px;margin:0 auto;}
+
+  /* ===== 2026-12-25 修订：动态小厨师头像 / 新菜单卡 / 新记录页 / 中文化家庭页 / 做法详情页 ===== */
+  .hero-chef{display:block;width:52px;height:52px;margin:0 0 7px;}
+  .ai-badge{display:inline-block;font-size:9px;line-height:1;padding:3px 7px;border-radius:9px;background:#e6f7f0;color:#1c8f66;font-weight:600;}
+  .mc-subrow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px;}
+  .mc-subrow .mc-sub{margin-top:0;}
+  .dishes{margin-top:9px;}
+  .dish{display:block;padding:9px 0;border-top:1px solid #f4f1ea;}
+  .dish:first-child{border-top:none;padding-top:2px;}
+  .dish-head{display:flex;align-items:center;gap:6px;font-size:13px;}
+  .dish-head .name{font-weight:700;color:#1f1f1f;font-size:13.5px;}
+  .dish-head .kcal{margin-left:auto;font-size:11.5px;color:#5d6661;white-space:nowrap;}
+  .dish-desc{font-size:10.5px;color:#66706b;line-height:1.65;margin-top:4px;}
+  .dish-btns{display:flex;gap:6px;margin-top:6px;}
+  .dbtn{font-size:10px;line-height:1;padding:5px 10px;border-radius:11px;background:#eaf8f2;color:#1c8f66;font-weight:500;}
+  .dbtn.busy{opacity:.55;}
+  .explain-box{margin-top:9px;padding:9px 10px;background:#fffaf2;border-left:3px solid #e8a04c;border-radius:6px;}
+  .explain-box .explain-title{font-size:11px;font-weight:700;color:#b06f1e;margin-bottom:3px;}
+  .explain-box .explain{font-size:10.5px;color:#4a463f;line-height:1.75;}
+  .reason-box .explain-title{font-size:11px;font-weight:700;color:#2b3a33;margin-bottom:3px;}
+  .reason-box .explain{font-size:10.5px;color:#5f6863;line-height:1.75;}
+  .flavor-hint{font-size:9.5px;color:#9a9a9a;text-align:center;margin-top:7px;line-height:1.6;}
+  /* 记录页查询结果 */
+  .sum-card{margin:0 12px 9px;padding:9px 12px;background:#f4f6f5;border-radius:10px;}
+  .sum-tag{font-size:9.5px;font-weight:600;color:#1c8f66;margin-bottom:3px;}
+  .sum-text{font-size:11px;color:#3f4a45;line-height:1.75;}
+  .qr-head{padding:2px 15px 7px;}
+  .qr-title{font-size:13px;font-weight:700;color:#1f1f1f;}
+  .stat-row{display:flex;gap:8px;margin:0 12px 9px;}
+  .stat-box{flex:1;background:#fff;border-radius:11px;padding:11px 8px 9px;text-align:center;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .stat-num{font-size:20px;font-weight:700;color:#1c8f66;line-height:1.2;}
+  .stat-lab{font-size:10px;color:#7e8a84;margin-top:3px;}
+  .qr-row{display:flex;align-items:baseline;justify-content:flex-start;gap:6px;padding:10px 0;}
+  .qr-kind{flex-shrink:0;font-size:12px;font-weight:700;color:#1c8f66;line-height:1.5;white-space:nowrap;}
+  .qr-time{flex-shrink:0;font-size:9.5px;color:#8b8b8b;line-height:1.5;white-space:nowrap;}
+  .qr-val{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:#1f1f1f;line-height:1.5;text-align:right;}
+  .menu-explain{margin-top:7px;padding:7px 9px;background:#fffaf2;border-left:3px solid #e8a04c;border-radius:6px;}
+  .me-title{font-size:10px;font-weight:700;color:#b06f1e;margin-bottom:2px;}
+  .me-text{font-size:10.5px;color:#4a463f;line-height:1.7;}
+  /* 家庭页成员卡 */
+  .member-card{padding:11px 12px;}
+  .member-top{display:flex;align-items:center;gap:8px;}
+  .member-info{flex:1;min-width:0;}
+  .me-mark{display:inline-block;margin-left:4px;font-size:9px;line-height:1;padding:2px 5px;border-radius:8px;background:#fff3e2;color:#b06f1e;vertical-align:middle;font-weight:500;}
+  .tag-admin{background:#eaf8f2;color:#1c8f66;}
+  .member-acts{display:flex;justify-content:flex-end;gap:7px;margin-top:8px;padding-top:7px;border-top:1px solid #f3f1ec;}
+  .mact{font-size:10.5px;color:#1c8f66;background:#eaf8f2;border-radius:12px;padding:4px 12px;line-height:1.3;}
+  .mact.danger{color:#c0392b;background:#fff2f0;}
+  .mini-avatar{width:34px;height:34px;border-radius:50%;background:#f1f8f4;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .mini-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  /* 菜单详情 / 单人餐 */
+  .mode-tabs{display:flex;background:#fff;border-radius:11px;margin:0 12px 9px;padding:3px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .mode-tab{flex:1;height:31px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#7c8680;}
+  .mode-tab.on{background:var(--green);color:#fff;font-weight:600;}
+  .dish-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:11px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .nutri-card{margin:0 12px 9px;padding:11px 13px;background:#fff;border-radius:11px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .explain-card{background:#fff;border-radius:11px;margin:0 12px 9px;padding:11px 13px;box-shadow:0 2px 9px rgba(43,182,115,.05);}
+  .explain-card.nutri-box{background:#fffaf2;border-left:4px solid #e8a04c;border-radius:9px;box-shadow:none;}
+  .explain-card.nutri-box .explain-title{color:#b06f1e;font-weight:700;}
+  .explain-card .explain-text{font-size:10.5px;color:#4a463f;line-height:1.75;}
+  /* 做法详情页 */
+  .navbar{display:flex;align-items:center;justify-content:center;position:relative;height:36px;font-size:15px;font-weight:600;color:#1f1f1f;}
+  .navbar .back{position:absolute;left:14px;font-size:20px;color:#5c6660;font-weight:400;top:2px;}
+  .d-head{padding:13px 13px 11px;}
+  .d-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .d-name{font-size:17px;font-weight:700;}
+  .d-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:10.5px;color:#7e8a84;}
+  .d-desc{font-size:11.5px;color:#5f6863;line-height:1.7;margin-top:7px;}
+  .block-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .copy-link{font-size:10.5px;color:#1c8f66;font-weight:600;}
+  .ing-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #f4f1ea;font-size:11.5px;}
+  .ing-row:first-of-type{border-top:none;}
+  .ing-name{color:#3a453f;font-weight:500;}
+  .ing-amt{color:#8b8b8b;}
+  .step-row{display:flex;gap:7px;margin-top:6px;font-size:11.5px;color:#4a5550;line-height:1.7;}
+  .step-no{width:16px;height:16px;border-radius:50%;background:#eaf8f2;color:#1c8f66;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .video-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#1c8f66;background:#eaf8f2;border-radius:12px;padding:6px 12px;margin-top:4px;}
+  .video-note{font-size:9.5px;color:#a5a5a5;line-height:1.6;margin-top:5px;}
+  .d-foot{font-size:9.5px;color:#a8a8a8;text-align:center;padding:2px 16px 12px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="doc-head">
+  <h1>知食AI管家 · 原型图（2026-12-25 修订）</h1>
+  <p>按当前小程序实现重新绘制的原型截图（2026-12-25 修订）：暖米色底 + 绿色主题；首页左上角改为 Notion 线稿风动态小厨师头像（仅头部，约 52px）；菜单卡每道菜为「菜类+菜名+热量 / 「换一下」「制作方法」」（单品不显示推荐理由，理由只在「营养配餐说明」）,营养五项数值在上、单位与名称在下，营养配餐说明改为暖色框；新增菜品做法详情页（食材清单+复制购物清单 / 做法步骤 / 制作视频）；菜单详情页带「换一桌」，食材清单不带；记录页菜单记录含营养配餐说明，血压查询结果为「查询结果 · 全部记录 · 血压」+ 两个统计格 + 列表行（高压 / 低压 / 脉搏分开写）；档案页、家庭页角色一律中文（家庭管理员 / 家庭成员），档案页年龄显示「N 岁」，家庭页成员卡含「我」标记、称谓与「改称谓 / 移除」，底部「加入其他家庭」输入家庭 ID。</p>
+</div>
+<div class="grid">
+
+  <!-- 01 P04 我的档案 -->
+  <!-- 01 P04 我的档案 -->
+  <section class="shot" id="profile">
+    <div class="cap"><span class="cap-t">01 · P04 我的档案（概览）</span><span class="cap-r">中文角色 · 年龄按岁显示</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">我的档案</div><div class="brand-sub">我的家 · 共 3 位成员</div></div></div>
+        <div class="mtabs"><div class="mtab on">老赵</div><div class="mtab">李女士</div><div class="mtab">小西</div></div>
+        <div class="card profile-top">
+          <div class="avatar-wrap"><img src="../miniprogram/assets/icons/avatar-default.png" alt="" /></div>
+          <div class="pname">老赵<span class="tag">家庭管理员</span></div>
+          <div class="pmeta">49 岁 · 山西</div>
+          <div class="metrics">
+            <div class="metric"><div class="mv">172</div><div class="ml">身高 cm</div></div>
+            <div class="metric"><div class="mv">89</div><div class="ml">体重 kg</div></div>
+            <div class="metric"><div class="mv">30.1</div><div class="ml">BMI</div></div>
+          </div>
+          <div class="profile-btns"><div class="pbtn pbtn-main">补充身体信息</div><div class="pbtn">换照片</div></div>
+        </div>
+        <div class="card row-between"><div><div class="h2">家庭积分</div><div class="meta">余额 110 分 · 邀请家人可获得积分</div></div><div class="arrow">明细 ›</div></div>
+        <div class="card row-between"><div><div class="h2">健康计划</div><div class="meta">减脂 / 控糖 / 增肌 / 自定义 · 坚持度与里程碑</div></div><div class="arrow">进入 ›</div></div>
+        <div class="card row-between"><div><div class="h2">我的指标对家庭成员可见</div><div class="meta">关闭后监护人仅见任务状态</div></div><div class="switch"></div></div>
+        <div class="section-title">健康与偏好档案</div>
+        <div class="card">
+          <div class="row-between"><div class="h2">个人标注 · 疾病禁忌</div><span class="tag tag-warn">硬约束</span></div>
+          <div class="rule-row"><div class="rule-text">· 高血压</div><div class="rule-ops"><span class="op-w">不对</span><span class="op-g">改为偏好</span><span class="op-r">撤销</span></div></div>
+          <div class="rule-row"><div class="rule-text">· 痛风（海鲜限量）</div><div class="rule-ops"><span class="op-w">不对</span><span class="op-g">改为偏好</span><span class="op-r">撤销</span></div></div>
+          <div class="divider"></div>
+          <div class="row-between"><div class="h2">出生地 · 主食与口味偏好</div><span class="tag tag-soft">软偏好</span></div>
+          <div class="meta">籍贯 山西 · 主食偏好 面食</div>
+          <div class="divider"></div>
+          <div class="row-between"><div class="h2">现居地 · 地域识别</div><span class="tag tag-soft">手动选择</span></div>
+          <div class="meta">山东省青岛市（仅用于可得食材与本地菜系，不推断籍贯）</div>
+          <div class="photo-btns"><div class="btn-mini">授权定位获取城市</div><div class="btn-mini">手动选择城市</div></div>
+        </div>
+        <div class="section-title">日常测量记录</div>
+        <div class="card row-between"><div class="h2">家庭管理与成员邀请</div><div class="arrow">›</div></div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 02 对话首页 -->
+  <!-- 02 对话首页 -->
+  <section class="shot" id="chat-home">
+    <div class="cap"><span class="cap-t">02 · 对话首页（老用户）</span><span class="cap-r">小厨师动态头像 · 常驻气泡</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad chat-pad-lg">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">知食·今天吃什么</div><div class="brand-sub">家庭ID：JT-7F3K9Q</div></div></div>
+        <div class="hero">
+          <img class="hero-chef" src="assets/chef-avatar.png" alt="" />
+          <div class="hero-title">下午好，我是您的专属饮食助理！</div>
+          <div class="hero-sub">按当前时间与家庭状态，整理了 3 件可以马上做的事</div>
+          <div class="guides">
+            <div class="guide"><img src="../miniprogram/assets/icons/invite.png" alt="" /><div class="guide-t">邀请他人获得积分好礼</div><div class="arrow">›</div></div>
+            <div class="guide"><img src="../miniprogram/assets/icons/bell.png" alt="" /><div class="guide-t">快速设置提醒</div><div class="arrow">›</div></div>
+            <div class="guide"><img src="../miniprogram/assets/icons/calendar.png" alt="" /><div class="guide-t">查下我过去一周的菜谱</div><div class="arrow">›</div></div>
+          </div>
+          <div class="all-toggle">查看全部功能 ›</div>
+          <div class="all-grid">
+            <div class="all-item"><img src="../miniprogram/assets/icons/health.png" alt="" />建档</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/invite.png" alt="" />家庭成员</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/spark.png" alt="" />AI 配餐</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/camera.png" alt="" />拍照识别</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/bell.png" alt="" />提醒</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/calendar.png" alt="" />菜谱推送</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/bowl.png" alt="" />单人餐</div>
+            <div class="all-item"><img src="../miniprogram/assets/icons/gear.png" alt="" />设置</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-float"><img src="../miniprogram/assets/icons/spark.png" alt="" />吃什么</div>
+      <div class="composer">
+        <div class="cicon"><img src="../miniprogram/assets/icons/camera.png" alt="" /></div>
+        <div class="hold">按住说话</div>
+        <div class="cicon"><img src="../miniprogram/assets/icons/wave.png" alt="" /></div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 03 菜单卡（对话内） -->
+  <!-- 03 菜单卡（对话内） -->
+  <section class="shot" id="menu-card">
+    <div class="cap"><span class="cap-t">03 · 菜单推荐卡（对话直出）</span><span class="cap-r">换一下/制作方法 · 配餐说明</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>19:12</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad chat-pad-lg">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">知食·今天吃什么</div><div class="brand-sub">家庭ID：JT-7F3K9Q</div></div></div>
+        <div class="chat-body">
+          <div class="bubble-row"><div class="bubble">今晚三个人，清淡点，女儿感冒，别放虾</div></div>
+          <div class="msg-time">19:12</div>
+          <div class="mc-wrap">
+            <div class="menu-card">
+              <div class="mc-head"><div class="mc-title">晚餐 · 3 人</div><div class="mc-kcal">约 1,620 kcal</div></div>
+              <div class="mc-subrow"><span class="ai-badge">✦ AI实时生成</span><span class="mc-sub">共 3 道菜 · 按 3 人配量</span></div>
+              <div class="dishes">
+                <div class="dish">
+                  <div class="dish-head"><span class="role r-meat">荤菜</span><span class="name">清蒸鲈鱼</span><span class="kcal">220 kcal</span></div>
+                  <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+                </div>
+                <div class="dish">
+                  <div class="dish-head"><span class="role r-soup">汤品</span><span class="name">番茄蛋汤</span><span class="kcal">90 kcal</span></div>
+                  <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+                </div>
+                <div class="dish">
+                  <div class="dish-head"><span class="role r-side">配菜</span><span class="name">蒸蛋</span><span class="kcal">110 kcal</span></div>
+                  <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+                </div>
+              </div>
+              <div class="nutri-grid">
+                <div class="nutri-item"><div class="nv">96</div><div class="nl">蛋白 g</div></div>
+                <div class="nutri-item"><div class="nv">48</div><div class="nl">脂肪 g</div></div>
+                <div class="nutri-item"><div class="nv">190</div><div class="nl">碳水 g</div></div>
+                <div class="nutri-item"><div class="nv">1480</div><div class="nl">钠 mg</div></div>
+                <div class="nutri-item"><div class="nv">18</div><div class="nl">纤维 g</div></div>
+              </div>
+              <div class="nutri-line">营养为估算值 · 偏差约 ±20%</div>
+              <div class="explain-box">
+                <div class="explain-title">营养配餐说明</div>
+                <div class="explain">爸血压高，全桌控盐少钠；女儿虾过敏，已排除虾皮、海米。女儿正感冒，汤菜清淡易消化，蒸蛋作为她的专属软菜位；晚餐以蒸、煮为主，搭配优质蛋白和绿叶菜。</div>
+              </div>
+              <div class="actions">
+                <div class="act-btn">食材清单</div>
+                <div class="act-btn act-disabled"><span class="soon-main">查找外卖</span><span class="soon-tag">近期推出</span></div>
+              </div>
+              <div class="flavor-hint">吃完后可对麦克风说“清蒸鲈鱼太咸 / 太淡”补充口味</div>
+            </div>
+            <div style="display:flex;gap:7px;padding:8px 4px 0;">
+              <div style="width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(43,182,115,.10);display:flex;align-items:center;justify-content:center;"><img src="../miniprogram/assets/icons/invite.png" style="width:14px;height:14px;" alt="" /></div>
+              <div style="width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(43,182,115,.10);display:flex;align-items:center;justify-content:center;"><img src="../miniprogram/assets/icons/swap.png" style="width:14px;height:14px;" alt="" /></div>
+              <div style="width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(43,182,115,.10);display:flex;align-items:center;justify-content:center;"><img src="../miniprogram/assets/icons/copy.png" style="width:14px;height:14px;" alt="" /></div>
+              <div style="margin-left:6px;align-self:center;background:#3d4742;color:#fff;font-size:9px;border-radius:7px;padding:3px 7px;position:relative;">换一桌</div>
+            </div>
+            <div class="ai-note">AI实时生成，不替代医生诊断与处方</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-float"><img src="../miniprogram/assets/icons/spark.png" alt="" />吃什么</div>
+      <div class="composer">
+        <div class="cicon"><img src="../miniprogram/assets/icons/camera.png" alt="" /></div>
+        <div class="hold">按住说话</div>
+        <div class="cicon"><img src="../miniprogram/assets/icons/wave.png" alt="" /></div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 04 记录与查询 -->
+  <!-- 04 记录与查询 -->
+  <section class="shot" id="followup">
+    <div class="cap"><span class="cap-t">04 · 记录与查询</span><span class="cap-r">血压分列 · 查询结果列表</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">记录与查询</div><div class="brand-sub">用一句话查回往期记录与指标</div></div></div>
+        <div class="card query-card">
+          <div class="query-row"><div class="query-ipt" style="color:#1f1f1f;">最近血压</div><div class="query-voice"><img src="../miniprogram/assets/icons/wave.png" alt="" /></div></div>
+          <div class="chips"><span class="chip">我记录了哪些身体信息</span><span class="chip">过去一周的菜谱</span><span class="chip">上月吃了什么</span><span class="chip">最近血压</span></div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-tag">✦ 智能小结</div>
+          <div class="sum-text">共查到 3 条血压记录：最近一次（12月23日 07:10）高压 137、低压 101、脉搏 70；多次测量最高高压 137、最高低压 101，高于常见参考上限 140/90 mmHg，整体偏高。</div>
+        </div>
+        <div class="qr-head"><div class="qr-title">查询结果 · 全部记录 · 血压</div></div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">3</div><div class="stat-lab">血压记录</div></div>
+          <div class="stat-box"><div class="stat-num">1</div><div class="stat-lab">指标种类</div></div>
+        </div>
+        <div class="vital-list">
+          <div class="vital-row qr-row">
+            <div class="qr-kind">血压</div>
+            <div class="qr-time">2026/12/23 07:10:00</div>
+            <div class="qr-val">高压 137 低压 101 脉搏 70</div>
+          </div>
+          <div class="vital-row qr-row">
+            <div class="qr-kind">血压</div>
+            <div class="qr-time">2026/12/22 07:05:00</div>
+            <div class="qr-val">高压 128 低压 86 脉搏 78</div>
+          </div>
+          <div class="vital-row qr-row">
+            <div class="qr-kind">血压</div>
+            <div class="qr-time">2026/12/21 19:20:00</div>
+            <div class="qr-val">高压 118 低压 76 脉搏 76</div>
+          </div>
+        </div>
+        <div class="section-title">菜单记录<text class="meta" style="font-weight:400;margin-left:6px;">近 7 天</text></div>
+        <div class="card record">
+          <div class="row-between"><div class="h">2026-12-23 · 晚餐</div><span class="tag">约 615 kcal</span></div>
+          <div class="meta">香煎瘦猪里脊、菠菜炒鸡蛋、番茄蛋汤</div>
+          <div class="menu-explain">
+            <div class="me-title">营养配餐说明</div>
+            <div class="me-text">老赵血压偏高、尿酸偏高，本餐控盐并避开高嘌呤海鲜；瘦猪里脊提供优质蛋白，配菠菜、番茄补充钾和膳食纤维，菠菜先焯水去部分草酸。</div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 05 记录页空态 -->
+  <!-- 05 记录页空态 -->
+  <section class="shot" id="followup-empty">
+    <div class="cap"><span class="cap-t">05 · 记录页空记录空态</span><span class="cap-r">三入口一行 · 对话引导</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">记录与查询</div><div class="brand-sub">用一句话查回往期记录与指标</div></div></div>
+        <div class="card query-card">
+          <div class="query-row"><div class="query-ipt" style="color:#1f1f1f;">最近血压</div><div class="query-voice"><img src="../miniprogram/assets/icons/wave.png" alt="" /></div></div>
+          <div class="chips"><span class="chip">我记录了哪些身体信息</span><span class="chip">过去一周的菜谱</span><span class="chip">上月吃了什么</span><span class="chip">最近血压</span></div>
+        </div>
+        <div class="qr-head"><div class="qr-title">查询结果 · 全部记录 · 血压</div></div>
+        <div class="empty"><div class="empty-lead">您还没有血压记录，现在记录：</div></div>
+        <div class="vital-row3">
+          <div class="btn-mini">手写输入</div>
+          <div class="btn-mini">语音记录</div>
+          <div class="btn-ghost">测量图拍照</div>
+        </div>
+        <div class="empty-tip">也可以到「对话」里对我说：「记一下血压 128/82 脉搏 76」，我会自动记录。</div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 06 家庭管理 -->
+  <!-- 06 家庭管理 -->
+  <section class="shot" id="family">
+    <div class="cap"><span class="cap-t">06 · 家庭管理</span><span class="cap-r">成员卡 · 改称谓/移除</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">家庭管理</div><div class="brand-sub">邀请家人、共享健康档案与规则</div></div></div>
+        <div class="card">
+          <div class="row-between"><div class="h">我的家</div><span class="tag">共 3 人</span></div>
+          <div class="divider"></div>
+          <div class="h2">家庭 ID</div>
+          <div class="fid-row"><div class="fid">JT-7F3K9Q</div><div class="btn-mini">复制</div></div>
+          <div class="meta">用于邀请成员与客服定位，可一键复制</div>
+        </div>
+        <div class="card">
+          <div class="row-between"><div class="h2">邀请码与二维码</div><div class="btn-mini">刷新二维码</div></div>
+          <div class="qr-box">
+            <div class="qr" id="qr"></div>
+            <div class="meta">长按二维码可保存或发送给微信好友</div>
+            <div class="code">8F3K2Q</div>
+            <div class="meta">有效期至 2026-12-25 15:00 · 刷新后旧码失效</div>
+          </div>
+          <div class="qr-btns"><div class="btn-ghost">复制邀请码</div><div class="btn-green">发送给微信好友</div></div>
+          <div class="meta">已获积分 110 分 · 成功邀请 1 人</div>
+          <div class="divider"></div>
+          <div class="row-between"><div class="h2">家庭初始化自检</div><div class="btn-mini">开始自检</div></div>
+          <div class="meta">检查家庭档案、规则集、积分账户与推送订阅是否已就绪</div>
+        </div>
+        <div class="card">
+          <div class="h2">待审批加入申请</div>
+          <div class="jr-row">
+            <div><div class="h2" style="font-size:12.5px;">李阿姨</div><div class="meta">扫码申请</div></div>
+            <div class="jr-btns"><div class="btn-mini">同意</div><div class="btn-mini jr-reject">拒绝</div></div>
+          </div>
+        </div>
+        <div class="section-title">家庭成员<text class="meta" style="font-weight:400;margin-left:6px;">共 3 人</text></div>
+        <div class="card member-card">
+          <div class="member-top">
+            <div class="mini-avatar"><img src="../miniprogram/assets/icons/avatar-default.png" alt="" /></div>
+            <div class="member-info">
+              <div class="h2">老赵<span class="me-mark">我</span><span class="tag tag-admin">家庭管理员</span></div>
+              <div class="meta">称谓：本人 · 49 岁</div>
+            </div>
+          </div>
+          <div class="member-acts"><span class="mact">改称谓</span></div>
+        </div>
+        <div class="card member-card">
+          <div class="member-top">
+            <div class="mini-avatar"><img src="../miniprogram/assets/icons/avatar-default.png" alt="" /></div>
+            <div class="member-info">
+              <div class="h2">李女士<span class="tag">家庭成员</span></div>
+              <div class="meta">称谓：妻子 · 46 岁</div>
+            </div>
+          </div>
+          <div class="member-acts"><span class="mact">改称谓</span><span class="mact danger">移除</span></div>
+        </div>
+        <div class="card member-card">
+          <div class="member-top">
+            <div class="mini-avatar"><img src="../miniprogram/assets/icons/avatar-default.png" alt="" /></div>
+            <div class="member-info">
+              <div class="h2">小西<span class="tag">家庭成员</span></div>
+              <div class="meta">称谓：女儿 · 16 岁</div>
+            </div>
+          </div>
+          <div class="member-acts"><span class="mact">改称谓</span><span class="mact danger">移除</span></div>
+        </div>
+        <div class="card row-between card-tap">
+          <div><div class="h2">加入其他家庭</div><div class="meta">输入对方的家庭 ID（如 JTAB12CD），管理员同意后即可加入</div></div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="card row-between"><div class="h2">家庭积分明细</div><div class="arrow">›</div></div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 07 P07 定时提醒 -->
+  <section class="shot" id="reminder">
+    <div class="cap"><span class="cap-t">07 · P07 定时提醒</span><span class="cap-r">用药 / 测量 / 饮食提醒</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">定时提醒</div><div class="brand-sub">用药、测量与饮食提醒</div></div></div>
+        <div class="addbar"><div class="btn-green">+ 新建提醒</div></div>
+        <div class="card">
+          <div class="row-between"><div class="h">血压测量</div><span class="tag">启用</span></div>
+          <div class="meta">血压测量 · 周期 每天 · 时间 08:00</div>
+          <div class="meta">下次提醒：2026-12-25 08:00</div>
+          <div class="rem-btn-row"><div class="btn-mini">完成</div><div class="btn-mini" style="background:#fff;border:1px solid #e3ece7;color:#3a4a42;">漏做</div></div>
+        </div>
+        <div class="card">
+          <div class="row-between"><div class="h">服药提醒</div><span class="tag">启用</span></div>
+          <div class="meta">用药提醒 · 周期 每天 · 时间 21:00</div>
+          <div class="meta">下次提醒：2026-12-24 21:00</div>
+          <div class="rem-btn-row"><div class="btn-mini">完成</div><div class="btn-mini" style="background:#fff;border:1px solid #e3ece7;color:#3a4a42;">漏做</div></div>
+        </div>
+        <div class="card">
+          <div class="row-between"><div class="h">体重测量</div><span class="tag">启用</span></div>
+          <div class="meta">体重测量 · 周期 每周 · 时间 07:00</div>
+          <div class="meta">下次提醒：2026-12-29 07:00</div>
+          <div class="rem-btn-row"><div class="btn-mini">完成</div><div class="btn-mini" style="background:#fff;border:1px solid #e3ece7;color:#3a4a42;">漏做</div></div>
+        </div>
+        <div class="rem-note">提醒只做「到点提醒、回填记录」，不代替您测量服药，不含诊断。漏做会记入统计，并按规则通知监护人（仅状态，不含读数）。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 P08 次日菜谱推送 -->
+  <section class="shot" id="push-settings">
+    <div class="cap"><span class="cap-t">08 · P08 次日菜谱推送设置</span><span class="cap-r">FR-31</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">次日菜谱推送</div><div class="brand-sub">每天定时推送次日菜谱与食材清单</div></div></div>
+        <div class="card row-between"><div><div class="h">开启推送</div><div class="meta">每天定时推送次日菜谱与食材清单入口</div></div><div class="switch"></div></div>
+        <div class="card row-between"><div class="h">推送时间</div><div class="kv-val">21:30</div></div>
+        <div class="card"><div class="h">连续接收状态</div><div class="meta">已开启「总是保持以上选择」：日常使用小程序即可自动累积推送额度，无需每天手动授权</div></div>
+        <div class="card"><div class="h">可推送额度</div><div class="meta">当前剩余 5 条（每推送一条减 1，每次授权加 1）</div></div>
+        <div class="tip-box">微信对餐饮类小程序仅提供「一次性订阅」：一次授权可推送一条。勾选「总是保持」后，您每次打开小程序对话、查看菜谱时会在后台静默补充额度，不弹窗打扰，从而近乎每天都能收到采购提醒。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 P10 菜单详情（自己做） -->
+  <!-- 09 P10 菜单详情 -->
+  <section class="shot" id="menu-detail">
+    <div class="cap"><span class="cap-t">09 · P10 菜单详情</span><span class="cap-r">换一下 / 换一桌 · 配餐说明</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>19:15</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="tabs"><div class="tab on">菜品详情</div><div class="tab">食材清单</div></div>
+        <div class="hero">
+          <div class="hero-row"><div class="hero-title">晚餐 · 3 人</div><div class="hero-kcal">约 1,620 kcal</div></div>
+          <div class="hero-sub">2026-12-23 · 共 3 道菜 · 按 3 人配量 · 点击菜品看做法与视频</div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-head"><span class="role r-meat">荤菜</span><span class="name">清蒸鲈鱼</span><span class="kcal">220 kcal</span></div>
+          <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-head"><span class="role r-soup">汤品</span><span class="name">番茄蛋汤</span><span class="kcal">90 kcal</span></div>
+          <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+        </div>
+        <div class="dish-card">
+          <div class="dish-head"><span class="role r-side">配菜</span><span class="name">蒸蛋</span><span class="kcal">110 kcal</span></div>
+          <div class="dish-btns"><span class="dbtn">换一下</span><span class="dbtn">制作方法</span></div>
+        </div>
+        <div class="card nutri-card">
+          <div class="block-title">营养合计 <span class="soft-tag">估算值</span></div>
+          <div class="nutri-grid">
+            <div class="nutri-item"><div class="nv">96</div><div class="nl">蛋白 g</div></div>
+            <div class="nutri-item"><div class="nv">48</div><div class="nl">脂肪 g</div></div>
+            <div class="nutri-item"><div class="nv">190</div><div class="nl">碳水 g</div></div>
+            <div class="nutri-item"><div class="nv">1480</div><div class="nl">钠 mg</div></div>
+            <div class="nutri-item"><div class="nv">18</div><div class="nl">纤维 g</div></div>
+          </div>
+          <div class="nutri-est">营养为估算值 · 偏差约 ±20%</div>
+        </div>
+        <div class="explain-card nutri-box">
+          <div class="explain-title">营养配餐说明</div>
+          <div class="explain-text">爸血压高，全桌控盐少钠；女儿虾过敏，已排除虾皮、海米。女儿正感冒，汤菜清淡易消化，蒸蛋作为她的专属软菜位。</div>
+        </div>
+        <div class="actions" style="margin:0 12px;">
+          <div class="act-btn">换一桌</div>
+          <div class="act-btn">食材清单</div>
+          <div class="act-btn act-disabled"><span class="soon-main">查找外卖</span><span class="soon-tag">近期推出</span></div>
+        </div>
+        <div class="ai-note" style="padding:8px 16px 12px 0;">AI实时生成，不替代医生诊断与处方</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 10 P12 单人餐与外卖 -->
+  <!-- 10 P12 单人餐与外卖 -->
+  <section class="shot" id="takeout">
+    <div class="cap"><span class="cap-t">10 · P12 单人餐与外卖</span><span class="cap-r">大厨 / 外卖 · 换一桌</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>19:20</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="tabs"><div class="tab on">菜品详情</div><div class="tab">食材清单</div></div>
+        <div class="hero">
+          <div class="hero-row"><div class="hero-title">午餐 · 1 人</div><div class="hero-kcal">约 620 kcal</div></div>
+          <div class="hero-sub">2026-12-24 · 单人外卖 · 1 人份</div>
+        </div>
+        <div class="mode-tabs"><div class="mode-tab">大厨</div><div class="mode-tab on">外卖</div></div>
+        <div class="dish-card">
+          <div class="dish-head"><span class="name" style="font-size:15px;">香菇鸡腿饭</span><span class="kcal" style="color:var(--warn);font-weight:600;">约 620 kcal</span></div>
+          <div class="meta">1 人份 · 单人外卖 · 一道菜</div>
+          <div class="to-flavors"><span class="to-flavor-lab">口味可调</span><span class="to-flavor">少盐</span><span class="to-flavor">去葱</span><span class="to-flavor">微辣</span></div>
+          <div class="reason-box" style="margin-top:9px;border-top:1px solid #f1ede4;">
+            <div class="explain-title">外卖推荐理由</div>
+            <div class="explain">一人食份量刚好，有主食、优质蛋白和配菜；口味可选少盐，避免过咸。</div>
+          </div>
+          <div class="to-note" style="padding:8px 0 0;">外卖功能近期推出，暂不支持下单；商户、距离与价格将在接入后呈现。</div>
+        </div>
+        <div class="actions" style="margin:2px 12px 0;">
+          <div class="act-btn">换一桌</div>
+          <div class="act-btn act-disabled">食材清单</div>
+          <div class="act-btn act-disabled"><span class="soon-main">查找外卖</span><span class="soon-tag">近期推出</span></div>
+        </div>
+        <div class="ai-note" style="padding:10px 16px 12px 0;">AI实时生成，不替代医生诊断与处方</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 11 P11 食材清单 -->
+  <section class="shot" id="shopping">
+    <div class="cap"><span class="cap-t">11 · P11 食材清单</span><span class="cap-r">勾选复制</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>19:16</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="tabs"><div class="tab">菜品详情</div><div class="tab on">食材清单</div></div>
+        <div class="shop-toggle"><div class="seg on">按菜品</div><div class="seg">按采购类别</div></div>
+        <div class="shop-card">
+          <div class="shop-summary">
+            <div class="shop-title-row"><span class="shop-title">食材清单</span><span class="shop-line1">晚餐 · 3 人 · 约 1,620 kcal</span></div>
+            <div class="shop-line2">共 8 种食材 · 整桌约 1,620 kcal</div>
+            <div class="shop-line3">已勾选 3 项，复制时只复制勾选的食材；未勾选则复制全部。</div>
+          </div>
+          <div class="shop-head"><span class="shop-head-title">采购清单</span><span class="shop-all">全选</span></div>
+          <div class="shop-row"><div class="cbox on">✓</div><div class="shop-main"><div class="shop-line"><span class="shop-name">鲈鱼</span><span class="shop-amt">8 两（400 克）</span></div><div class="shop-use">用于：清蒸鲈鱼</div></div></div>
+          <div class="shop-row"><div class="cbox on">✓</div><div class="shop-main"><div class="shop-line"><span class="shop-name">姜</span><span class="shop-amt">约 3 片（9 克）</span></div><div class="shop-use">用于：清蒸鲈鱼</div></div></div>
+          <div class="shop-row"><div class="cbox"></div><div class="shop-main"><div class="shop-line"><span class="shop-name">蒸鱼豉油</span><span class="shop-amt">1 汤匙（15 克）</span></div><div class="shop-use">用于：清蒸鲈鱼</div></div></div>
+          <div class="shop-row"><div class="cbox on">✓</div><div class="shop-main"><div class="shop-line"><span class="shop-name">鸡蛋</span><span class="shop-amt">3 个（150 克）</span></div><div class="shop-use">用于：番茄蛋汤、蒸蛋</div></div></div>
+          <div class="shop-row"><div class="cbox"></div><div class="shop-main"><div class="shop-line"><span class="shop-name">番茄</span><span class="shop-amt">2 个（300 克）</span></div><div class="shop-use">用于：番茄蛋汤</div></div></div>
+          <div class="shop-row"><div class="cbox"></div><div class="shop-main"><div class="shop-line"><span class="shop-name">盐</span><span class="shop-amt">少许（2 克）</span></div><div class="shop-use">用于：番茄蛋汤、蒸蛋</div></div></div>
+          <div class="shop-row"><div class="cbox"></div><div class="shop-main"><div class="shop-line"><span class="shop-name">食用油</span><span class="shop-amt">15 克</span></div><div class="shop-use">用于：番茄蛋汤、蒸蛋</div></div></div>
+          <div class="shop-row"><div class="cbox"></div><div class="shop-main"><div class="shop-line"><span class="shop-name">葱</span><span class="shop-amt">1 根（10 克）</span></div><div class="shop-use">用于：清蒸鲈鱼</div></div></div>
+        </div>
+        <div class="copy-btn">复制食材清单</div>
+        <div class="shop-foot">用量为估算值（含 5% 采购损耗），请按实际人数调整</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 P13 设置与隐私 -->
+  <section class="shot" id="settings">
+    <div class="cap"><span class="cap-t">12 · P13 设置与隐私</span><span class="cap-r">FR-35</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">设置</div><div class="brand-sub">隐私、协议与账号管理</div></div></div>
+        <div class="card row-between"><div><div class="h">档案可见性</div><div class="meta">关闭后其他成员不可见你的详细档案</div></div><div class="switch"></div></div>
+        <div class="card row-between"><div class="h">免责声明</div><div class="arrow">›</div></div>
+        <div class="card"><div class="h">用户协议与隐私政策</div><div class="meta">请在公众平台配置已备案域名下的 HTTPS 链接</div></div>
+        <div class="card row-between"><div class="h">次日菜谱推送设置</div><div class="arrow">›</div></div>
+        <div class="danger-btn">删除账号与数据</div>
+        <div class="disclaimer">分享卡片只含菜名、热量与推荐理由，不含健康数据与证据链。</div>
+        <div style="text-align:center;font-size:10px;color:#b0b0b0;padding:4px 0 14px;">知食AI管家 · consent v1.0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 语音记录（同声传译） -->
+  <section class="shot" id="voice-vital">
+    <div class="cap"><span class="cap-t">13 · 语音记录（同声传译）</span><span class="cap-r">WechatSI 0.3.10 · 按住说话</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody tab-pad">
+        <div class="brandbar"><div class="logo">知</div><div class="brandtext"><div class="brand-name">记录与查询</div><div class="brand-sub">用一句话查回往期记录与指标</div></div></div>
+        <div class="card query-card">
+          <div class="query-row"><div class="query-ipt">用一句话查数据</div><div class="query-voice"><img src="../miniprogram/assets/icons/wave.png" alt="" /></div></div>
+          <div class="chips"><span class="chip">过去一周的菜谱</span><span class="chip">上月吃了什么</span><span class="chip">最近血压</span><span class="chip">高尿酸菜品</span></div>
+        </div>
+        <div class="section-title">最近血压记录</div>
+        <div class="empty">您还没有血压记录，现在记录：</div>
+        <div class="vital-row3">
+          <div class="btn-mini">手写输入</div>
+          <div class="btn-mini">语音记录</div>
+          <div class="btn-ghost">测量图拍照</div>
+        </div>
+        <div class="voice-mask">
+          <div class="voice-box">
+            <div class="voice-title">正在聆听…</div>
+            <div class="voice-tip">请说出：高压、低压、脉搏<br />例如「高压128，低压82，脉搏76」</div>
+            <div class="btn-mini" style="height:36px;border-radius:18px;padding:0 22px;font-size:13px;font-weight:600;">说完了，结束识别</div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tabitem"><img src="../miniprogram/assets/icons/chat.png" alt="" />对话</div>
+        <div class="tabitem on"><img src="../miniprogram/assets/icons/list.png" alt="" />记录</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/health.png" alt="" />档案</div>
+        <div class="tabitem"><img src="../miniprogram/assets/icons/family.png" alt="" />家庭</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 健康与偏好档案（特写） -->
+  <!-- 14 健康与偏好档案（特写） -->
+  <section class="shot" id="health-prefs">
+    <div class="cap"><span class="cap-t">14 · 健康与偏好档案</span><span class="cap-r">硬约束 / 软偏好</span></div>
+    <div class="panel">
+      <div class="ptitle">健康与偏好档案</div>
+      <div class="psub">每一项都能改：降级为偏好、标注「不对」或撤销</div>
+      <div class="pcard">
+        <div class="row-between"><div class="h2">个人标注 · 疾病禁忌</div><span class="tag tag-warn">硬约束</span></div>
+        <div class="rule-row"><div class="rule-text">· 高血压</div><div class="rule-ops"><span class="op-w">不对</span><span class="op-g">改为偏好</span><span class="op-r">撤销</span></div></div>
+        <div class="rule-row"><div class="rule-text">· 痛风（海鲜限量）</div><div class="rule-ops"><span class="op-w">不对</span><span class="op-g">改为偏好</span><span class="op-r">撤销</span></div></div>
+        <div class="rule-row"><div class="rule-text">· 虾、三文鱼过敏（已排除）</div><div class="rule-ops"><span class="op-w">不对</span><span class="op-r">撤销</span></div></div>
+        <div class="divider"></div>
+        <div class="row-between"><div class="h2">出生地 · 主食与口味偏好</div><span class="tag tag-soft">软偏好</span></div>
+        <div class="meta">籍贯 山西 · 主食偏好 面食</div>
+        <div class="divider"></div>
+        <div class="row-between"><div class="h2">现居地 · 地域识别</div><span class="tag tag-soft">手动选择</span></div>
+        <div class="meta">山东省青岛市（仅用于可得食材与本地菜系，不推断籍贯）</div>
+        <div class="photo-btns"><div class="btn-mini">授权定位获取城市</div><div class="btn-mini">手动选择城市</div></div>
+      </div>
+      <div class="pfoot">改为偏好后降级为软偏好，不再触发硬约束校验；标注「不对」或撤销后，该项不再参与配餐校验。测量记录可在「记录」页用一句话查询。</div>
+    </div>
+  </section>
+
+
+  <!-- 15 推荐理由与操作区（特写） -->
+  <!-- 15 营养配餐说明与操作区（特写） -->
+  <section class="shot" id="reason-closeup">
+    <div class="cap"><span class="cap-t">15 · 营养配餐说明与操作区</span><span class="cap-r">配餐说明 · 操作区</span></div>
+    <div class="panel">
+      <div class="ptitle">菜单卡下半部分（下钻与操作）</div>
+      <div class="psub">说明按「身体状况 → 搭配原则 → 推荐菜」生成，换一下后同步刷新</div>
+      <div class="pcard">
+        <div class="nutri-grid" style="margin-top:0;">
+          <div class="nutri-item"><div class="nv">96</div><div class="nl">蛋白 g</div></div>
+          <div class="nutri-item"><div class="nv">48</div><div class="nl">脂肪 g</div></div>
+          <div class="nutri-item"><div class="nv">190</div><div class="nl">碳水 g</div></div>
+          <div class="nutri-item"><div class="nv">1480</div><div class="nl">钠 mg</div></div>
+          <div class="nutri-item"><div class="nv">18</div><div class="nl">纤维 g</div></div>
+        </div>
+        <div class="nutri-line">营养为估算值 · 偏差约 ±20%</div>
+        <div class="explain-box">
+          <div class="explain-title">营养配餐说明</div>
+          <div class="explain">爸血压高，全桌控盐少钠；女儿虾过敏，已排除虾皮、海米。女儿正感冒，汤菜清淡易消化，蒸蛋作为她的专属软菜位；晚餐以蒸、煮为主，搭配优质蛋白和绿叶菜。</div>
+        </div>
+        <div class="actions">
+          <div class="act-btn">食材清单</div>
+          <div class="act-btn act-disabled"><span class="soon-main">查找外卖</span><span class="soon-tag">近期推出</span></div>
+        </div>
+        <div class="flavor-hint">吃完后可对麦克风说“清蒸鲈鱼太咸 / 太淡”补充口味</div>
+      </div>
+      <div style="text-align:right;font-size:9.5px;color:#a8a8a8;padding:4px 4px 0;">AI实时生成，不替代医生诊断与处方</div>
+    </div>
+  </section>
+
+
+  <!-- 16 每日推送卡 -->
+  <section class="shot" id="push-card">
+    <div class="cap"><span class="cap-t">16 · 每日推送卡（21:30）</span><span class="cap-r">次日菜单 + 采购清单 · FR-31</span></div>
+    <div class="panel">
+      <div class="ptitle">每日推送卡（21:30）</div>
+      <div class="psub">订阅消息 / 站内任务卡两处呈现，点击进食材清单</div>
+      <div class="pcard">
+        <div class="row-between"><div class="h" style="font-size:15px;">明日菜单与采购清单已备好</div><span class="tag tag-dark" style="font-size:9px;">AI 生成</span></div>
+        <div class="meta" style="font-size:12px;margin-top:6px;">3 人 · 清淡 · 约 1,600 kcal；需买 8 样，明早按清单采购</div>
+        <div class="change-bar">变更：小西感冒，晚餐改为冬瓜汤；其余不变</div>
+        <div class="pbtn-row" style="margin-top:0;">
+          <div class="btn-green">查看菜单与食材清单</div>
+          <div class="btn-line">换一桌</div>
+        </div>
+        <div class="pfoot" style="margin-top:9px;">本内容由 AI 生成；营养为估算值，误差约 ±20%，不替代医生诊断与处方。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 确认卡（拍照录入） -->
+  <section class="shot" id="confirm-card">
+    <div class="cap"><span class="cap-t">17 · 确认卡（拍照录入）</span><span class="cap-r">识别结果逐项确认后才入档</span></div>
+    <div class="panel">
+      <div class="ptitle">确认卡（拍照 / 语音录入）</div>
+      <div class="psub">低置信度字段标黄提示，未确认不入库</div>
+      <div class="pcard">
+        <div class="row-between"><div class="h" style="font-size:15px;">识别到 2 条信息，请确认</div><span class="tag tag-warn">待确认</span></div>
+        <div class="divider"></div>
+        <div class="confirm-row"><div class="k">血压</div><div class="confirm-val">135/95<small>mmHg</small></div></div>
+        <div class="confirm-row" style="margin-top:6px;"><div class="k" style="font-weight:500;">测量时间</div><div class="confirm-val" style="font-weight:600;">12-23 07:10</div></div>
+        <div class="flag-note">[95] 为低置信度字段，已标黄待确认</div>
+        <div class="pbtn-row"><div class="btn-green">加入档案</div><div class="btn-line">修改</div><div class="btn-line" style="flex:.6;">忽略</div></div>
+        <div class="pfoot" style="margin-top:9px;">未确认不入库、不参与推荐。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 提醒完成卡 -->
+  <section class="shot" id="reminder-done">
+    <div class="cap"><span class="cap-t">18 · 提醒完成卡</span><span class="cap-r">到点提醒的完成入口</span></div>
+    <div class="panel">
+      <div class="ptitle">提醒完成卡</div>
+      <div class="psub">订阅消息点进来后的回到入口，完成后自动记为健康事实</div>
+      <div class="pcard">
+        <div class="row-between"><div class="h" style="font-size:15px;">该量血压了</div><span class="tag">07:00</span></div>
+        <div class="meta" style="font-size:11.5px;margin-top:5px;">爸爸 · 每天 07:00 / 19:00 · 完成后自动记为健康事实</div>
+        <div class="pbtn-row"><div class="btn-green">回填读数</div><div class="btn-line">拍照</div></div>
+        <div class="chip-row">
+          <span class="btn-line" style="height:28px;font-size:11px;padding:0 11px;">语音确认</span>
+          <span class="btn-line" style="height:28px;font-size:11px;padding:0 11px;">一键完成</span>
+          <span class="btn-line" style="height:28px;font-size:11px;padding:0 11px;">跳过本次</span>
+        </div>
+        <div class="pfoot" style="margin-top:9px;">未完成 30 分钟后通知监护人（仅状态，不含读数）。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19 菜品做法详情页 -->
+  <section class="shot" id="dish">
+    <div class="cap"><span class="cap-t">19 · 菜品做法详情页</span><span class="cap-r">食材 / 步骤 / 视频</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>19:16</span><span class="r">●●● 5G ▮</span></div>
+      <div class="pbody">
+        <div class="navbar"><span class="back">‹</span>菜品做法</div>
+        <div class="card d-head">
+          <div class="d-top"><div class="d-name">香煎瘦猪里脊</div><span class="role r-meat">荤菜</span></div>
+          <div class="d-meta"><span>约 379 kcal</span><span>15 分钟</span><span>简单</span></div>
+          <div class="d-desc">猪里脊切薄片少油煎制，外焦里嫩，高蛋白低脂，适合控脂与补铁人群。</div>
+        </div>
+        <div class="card">
+          <div class="block-head"><div class="block-title" style="margin-bottom:0;">食材清单</div><span class="copy-link">复制购物清单</span></div>
+          <div class="ing-row"><span class="ing-name">瘦猪肉</span><span class="ing-amt">3 两（150 克）</span></div>
+          <div class="ing-row"><span class="ing-name">食用油</span><span class="ing-amt">1 汤匙（10 克）</span></div>
+          <div class="ing-row"><span class="ing-name">生抽</span><span class="ing-amt">少许（5 克）</span></div>
+          <div class="ing-row"><span class="ing-name">黑胡椒</span><span class="ing-amt">少许（2 克）</span></div>
+        </div>
+        <div class="card">
+          <div class="block-title">做法步骤</div>
+          <div class="step-row"><span class="step-no">1</span><span>瘦猪里脊逆纹切 3 毫米薄片，加少许生抽、黑胡椒抓匀腌 10 分钟。</span></div>
+          <div class="step-row"><span class="step-no">2</span><span>平底锅刷一层薄油，中火烧热后下肉片，两面各煎约 1 分钟至微焦。</span></div>
+          <div class="step-row"><span class="step-no">3</span><span>出锅前撒少许黑胡椒，趁热食用；血压偏高者不再额外加盐。</span></div>
+        </div>
+        <div class="card">
+          <div class="block-title">制作视频</div>
+          <div class="video-btn">▶ 打开制作视频</div>
+          <div class="video-note">仅跳转外部播放，不内嵌预览；视频与做法不一致时以做法为准。</div>
+        </div>
+        <div class="d-foot">营养数值为估算值，健康建议不替代医嘱 · AI 生成内容</div>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+<script>
+  // 生成确定性二维码占位图案（仅原型演示）
+  (function () {
+    var qr = document.getElementById("qr");
+    if (!qr) return;
+    var n = 21, seed = 20261224;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var html = "";
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        var finder = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+        var on;
+        if (finder) {
+          var lx = x >= n - 7 ? x - (n - 7) : x, ly = y >= n - 7 ? y - (n - 7) : y;
+          var edge = lx === 0 || lx === 6 || ly === 0 || ly === 6;
+          var core = lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4;
+          on = edge || core;
+        } else {
+          on = rnd() > 0.52;
+        }
+        html += '<i class="' + (on ? "b" : "") + '"></i>';
+      }
+    }
+    qr.innerHTML = html;
+    // 单图模式：?shot=id
+    var m = location.search.match(/shot=([\w-]+)/);
+    if (m) {
+      document.body.className = "single";
+      var el = document.getElementById(m[1]);
+      if (el) el.className = "shot active";
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<view class="page dish-page">
+  <view wx:if="{{loading && !dish}}" class="loading">加载中…</view>
+
+  <block wx:elif="{{dish}}">
+    <!-- 菜品信息卡：菜名 + 类别标签 / 热量 · 耗时 · 难度 / 一句话说明 -->
+    <view class="card d-head">
+      <view class="d-top">
+        <view class="d-name">{{dish.name}}</view>
+        <text class="role {{dish.role}}">{{dish.role_label}}</text>
+      </view>
+      <view class="d-meta">
+        <text wx:if="{{dish.kcal != null}}" class="d-meta-item">约 {{dish.kcal}} kcal</text>
+        <text wx:if="{{dish.duration}}" class="d-meta-item">{{dish.duration}}</text>
+        <text wx:if="{{dish.difficulty}}" class="d-meta-item">{{dish.difficulty}}</text>
+      </view>
+      <view wx:if="{{dish.description}}" class="d-desc">{{dish.description}}</view>
+    </view>
+
+    <!-- 食材清单（按人数换算后的用量，右上角可复制购物清单） -->
+    <view class="card">
+      <view class="block-head">
+        <view class="block-title">食材清单</view>
+        <text class="copy-link" bindtap="copyShoppingList">复制购物清单</text>
+      </view>
+      <block wx:if="{{mainIngredients.length}}">
+        <view class="ing-group">主料</view>
+        <view wx:for="{{mainIngredients}}" wx:key="display_name" class="ing-row">
+          <text class="ing-name">{{item.display_name}}</text>
+          <text class="ing-amt">{{item.amount_text || '适量'}}</text>
+        </view>
+      </block>
+      <block wx:if="{{seasonings.length}}">
+        <view class="ing-group sub">辅料 · 调味</view>
+        <view wx:for="{{seasonings}}" wx:key="display_name" class="ing-row">
+          <text class="ing-name">{{item.display_name}}</text>
+          <text class="ing-amt">{{item.amount_text || '少许'}}</text>
+        </view>
+      </block>
+      <view wx:if="{{seasonings.length}}" class="ing-note">辅料为家常调味，可按家人口味增减；如有忌酒、控糖、控盐等禁忌，可省去料酒、糖、酱油等。</view>
+      <view wx:if="{{!dish.ingredients.length}}" class="meta">暂无食材明细，请按经验准备。</view>
+    </view>
+
+    <!-- 做法步骤 -->
+    <view class="card">
+      <view class="block-title">做法步骤</view>
+      <view wx:for="{{dish.steps}}" wx:key="*this" class="step-row">
+        <text class="step-no">{{index + 1}}</text>
+        <text class="step-text">{{item}}</text>
+      </view>
+      <view wx:if="{{!dish.steps.length}}" class="meta">暂无详细步骤，请按常规做法烹饪。</view>
+    </view>
+
+    <!-- 制作视频：仅跳转外部播放 -->
+    <view class="card">
+      <view class="block-title">制作视频</view>
+      <block wx:if="{{dish.video_url}}">
+        <view class="video-btn" bindtap="openVideo">▶ 打开制作视频</view>
+        <view class="video-note">仅跳转外部播放，不内嵌预览；视频与做法不一致时以做法为准。</view>
+      </block>
+      <view wx:else class="meta">视频即将上线</view>
+    </view>
+
+    <view class="d-foot">营养数值为估算值，健康建议不替代医嘱 · AI 生成内容</view>
+  </block>
+
+  <view wx:else class="empty">未找到这道菜的做法信息，请返回菜单重试。</view>
+</view>

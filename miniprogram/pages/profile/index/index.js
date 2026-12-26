@@ -1,23 +1,46 @@
 // 家庭档案：成员硬项、偏好、地域画像、纠错与身体信息采集
 const api = require("../../../utils/api.js");
+const location = require("../../../utils/location.js");
+const memberSort = require("../../../utils/member-sort.js");
 const app = getApp();
 const GENDERS = ["未填", "男", "女"];
 const emptyForm = () => ({ alias: "", gender: "", genderIndex: 0, birth_year: "", height_cm: "", weight_kg: "", native_place: "", staple_pref: "" });
 
 Page({
-  data: { family: null, members: [], rules: null, region: null, activeIndex: 0, activeMember: {}, visible: true, loading: true, showEdit: false, form: emptyForm(), genders: GENDERS },
+  data: { family: null, members: [], rules: null, region: null, points: { balance: 0, month_earned: 0 }, activeIndex: 0, activeMember: {}, visible: true, loading: true, showEdit: false, form: emptyForm(), genders: GENDERS },
   async onShow() {
     if (typeof this.getTabBar === "function" && this.getTabBar()) this.getTabBar().setData({ selected: 2 });
     try {
-      const r = await api.get("/v1/profile/family");
+      const [r, pts] = await Promise.all([
+        api.get("/v1/profile/family"),
+        api.get("/v1/points/summary").catch(() => ({ balance: 0, month_earned: 0 }))
+      ]);
+      const nowYear = new Date().getFullYear();
       const members = (r.members || []).map(m => {
         const h = Number(m.height_cm), w = Number(m.weight_kg);
-        return Object.assign({}, m, { bmi: (h > 0 && w > 0) ? (w / ((h / 100) * (h / 100))).toFixed(1) : "--" });
+        const age = m.birth_year ? (nowYear - Number(m.birth_year)) : null;
+        return Object.assign({}, m, {
+          bmi: (h > 0 && w > 0) ? (w / ((h / 100) * (h / 100))).toFixed(1) : "--",
+          age: age && age > 0 ? age : null,
+          // 头像存云存储对象 key，接口已批量换成 24h 签名链接 avatar_display；旧 base64 头像直接兼容
+          avatar_url: m.avatar_display || (m.profile && m.profile.avatar_url) || "",
+          // 面向中国家庭用户：角色只用中文展示（不显示 owner/admin/member 英文）
+          role_label: m.role === "owner" || m.role === "admin" ? "家庭管理员" : "家庭成员"
+        });
       });
-      const ai = this.data.activeIndex < members.length ? this.data.activeIndex : 0;
+      // 档案标签：当前用户放最前，默认展示本人，需查看其他成员时点成员标签切换
+      const sortedMembers = memberSort.sortProfileMembers(members);
+      const meIdx = sortedMembers.findIndex(m => m.is_me);
+      const ai = meIdx >= 0 ? meIdx : 0;
+      const rules = Object.assign({}, r.rules, {
+        hard_check_items: (r.rules?.hard_check_items || []).map((it, i) => ({
+          ...it, key: it.id || `${it.check_code}|${it.member_id || ""}|${i}`,
+          item_key: `${it.check_code}|${it.member_id || ""}`
+        }))
+      });
       this.setData({
-        family: r.family, members, rules: r.rules, region: r.region,
-        activeIndex: ai, activeMember: members[ai] || {}, loading: false
+        family: r.family, members: sortedMembers, rules, region: r.region, points: pts,
+        activeIndex: ai, activeMember: sortedMembers[ai] || {}, visible: sortedMembers[ai]?.profile_visible !== false, loading: false
       });
       // 从首页「建档：补充身体信息」引导进入时，自动打开采集表单
       if (wx.getStorageSync("openProfileEdit")) {
@@ -31,9 +54,112 @@ Page({
     const m = this.data.members[i] || {};
     this.setData({ activeIndex: i, activeMember: m, visible: m.profile_visible !== false });
   },
-  onVisible(e) { this.setData({ visible: e.detail.value }); },
-  changePhoto() { wx.showToast({ title: "头像更换功能即将开放", icon: "none" }); },
-  goFamily() { wx.navigateTo({ url: "/pages/family/index/index" }); },
+  async onVisible(e) {
+    const visible = e.detail.value;
+    this.setData({ visible });
+    try { await api.put("/v1/settings/privacy", { profile_visible: visible }); }
+    catch (err) { this.setData({ visible: !visible }); wx.showToast({ title: err.message || "保存失败", icon: "none" }); }
+  },
+  // 换照片：选图 → 压缩转 base64 → 交给 api 云函数上传 CloudBase 云存储 wisebite-files/avatars/<family>/<member>/<ts>.jpg，库里只存对象 key
+  async changePhoto() {
+    const m = this.data.activeMember || {};
+    if (!m.id) { wx.showToast({ title: "未找到成员档案", icon: "none" }); return; }
+    wx.chooseMedia({
+      count: 1, mediaType: ["image"], sizeType: ["compressed"],
+      success: async (res) => {
+        const file = res.tempFiles && res.tempFiles[0];
+        if (!file || !file.tempFilePath) return;
+        wx.showLoading({ title: "处理中…" });
+        try {
+          const compressed = await new Promise((resolve) => {
+            wx.compressImage({
+              src: file.tempFilePath, quality: 20,
+              success: (r) => resolve(r.tempFilePath),
+              fail: () => resolve(file.tempFilePath)
+            });
+          });
+          const base64 = await new Promise((resolve, reject) => {
+            wx.getFileSystemManager().readFile({
+              filePath: compressed, encoding: "base64",
+              success: (r) => resolve(r.data), fail: reject
+            });
+          });
+          const sizeKb = Math.round((String(base64).length * 3) / 4 / 1024);
+          if (sizeKb > 700) throw new Error("图片较大（约 " + sizeKb + "KB），请换一张小一点的照片");
+          const avatar_url = "data:image/jpeg;base64," + base64;
+          const r = await api.put("/v1/profile/member/" + m.id, { profile: Object.assign({}, m.profile || {}, { avatar_url }) });
+          // 接口已把头像写入云存储并返回签名链接，先即时刷新当前头像，再拉一次档案
+          if (r && r.avatar_url) {
+            const am = Object.assign({}, this.data.activeMember, { avatar_url: r.avatar_url });
+            const members = (this.data.members || []).map((x) => (x.id === m.id ? Object.assign({}, x, { avatar_url: r.avatar_url }) : x));
+            this.setData({ activeMember: am, members });
+          }
+          wx.hideLoading();
+          wx.showToast({ title: "照片已更新" });
+          await this.onShow();
+        } catch (e) {
+          wx.hideLoading();
+          wx.showToast({ title: (e && e.message) || "上传失败，请重试", icon: "none" });
+        }
+      }
+    });
+  },
+  goFamily() { wx.switchTab({ url: "/pages/family/index/index" }); },
+  goPoints() { wx.navigateTo({ url: "/pages/points/index" }); },
+  goPlan() { wx.navigateTo({ url: "/pages/plan/index/index" }); },
+  async onCorrectRule(e) {
+    const { item, action } = e.currentTarget.dataset;
+    const label = action === "to_preference" ? "改为方向性偏好" : "撤销该硬约束";
+    const r = await wx.showModal({ title: "规则纠错", content: `确认${label}？保存后当天生效。` });
+    if (!r.confirm) return;
+    try {
+      await api.post("/v1/profile/rules/correct", { item_key: item, action });
+      wx.showToast({ title: "已纠正，当天生效" });
+      await this.onShow();
+    } catch (err) { wx.showToast({ title: err.message || "纠正失败", icon: "none" }); }
+  },
+
+  // 授权定位获取当前城市（仅用于可得食材与本地菜系，不推断籍贯）
+  async onDetectLocation() {
+    if (this.data.locating) return;
+    this.setData({ locating: true });
+    try {
+      const r = await location.detectCity();
+      if (r.ok) {
+        wx.showToast({ title: "已定位：" + r.city });
+        await this.onShow();
+      } else if (r.reason === "denied") {
+        wx.showModal({
+          title: "需要定位授权",
+          content: r.message,
+          confirmText: "去设置",
+          cancelText: "手动填写",
+          success: async (m) => {
+            if (m.confirm) wx.openSetting({ success: () => this.onShow() });
+            else this.onManualCity();
+          }
+        });
+      } else {
+        wx.showToast({ title: r.message || "定位失败，请手动填写", icon: "none" });
+        this.onManualCity();
+      }
+    } finally { this.setData({ locating: false }); }
+  },
+  onManualCity() {
+    wx.showModal({
+      title: "手动填写现居城市",
+      editable: true,
+      placeholderText: "如 广东珠海",
+      success: async (r) => {
+        if (!r.confirm) return;
+        try {
+          await location.saveManualCity(r.content);
+          wx.showToast({ title: "已保存现居城市" });
+          await this.onShow();
+        } catch (e) { wx.showToast({ title: e.message || "保存失败", icon: "none" }); }
+      }
+    });
+  },
 
   // 身体信息采集 / 建档表单
   openEdit() {

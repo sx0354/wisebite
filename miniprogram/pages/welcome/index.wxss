@@ -1,20 +1,23 @@
 .welcome { min-height: 100vh; box-sizing: border-box; padding: 0 44rpx; background: #faf6ef; display: flex; flex-direction: column; }
-.w-top { padding-top: 200rpx; display: flex; flex-direction: column; align-items: center; }
-.w-logo { width: 132rpx; height: 132rpx; border-radius: 50%; background: #2bb673; color: #fff; font-size: 62rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 14rpx 36rpx rgba(43, 182, 115, 0.25); }
-.w-name { margin-top: 34rpx; font-size: 42rpx; font-weight: 700; color: #1a1a1a; letter-spacing: 1rpx; }
-.w-slogan { margin-top: 16rpx; font-size: 26rpx; color: #8d8d8d; }
-.w-loading { margin-top: 160rpx; text-align: center; color: #9b9b9b; font-size: 26rpx; }
-.w-actions { margin-top: 150rpx; display: flex; flex-direction: column; gap: 28rpx; }
-.w-btn { width: 100%; height: 104rpx; margin: 0; padding: 0; border-radius: 52rpx; font-size: 34rpx; font-weight: 600; line-height: 1; border: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+/* 中部视觉区：卡通女厨师 + 标题文字整体居中 */
+.w-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 48rpx; }
+.w-chef { width: 360rpx; height: 360rpx; }
+.w-name { margin-top: 18rpx; font-size: 40rpx; font-weight: 700; color: #1a1a1a; letter-spacing: 1rpx; text-align: center; }
+.w-slogan { margin-top: 12rpx; font-size: 24rpx; color: #8d8d8d; letter-spacing: 2rpx; text-align: center; }
+.w-loading { padding: 60rpx 0; text-align: center; color: #9b9b9b; font-size: 26rpx; }
+
+.w-actions { display: flex; flex-direction: column; gap: 24rpx; padding: 24rpx 0 8rpx; }
+.w-btn { width: 100%; height: 100rpx; margin: 0; padding: 0; border-radius: 50rpx; font-size: 32rpx; font-weight: 600; line-height: 1; border: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .w-btn::after { border: none; }
 .w-btn.primary { background: #2bb673; color: #ffffff; box-shadow: 0 12rpx 30rpx rgba(43, 182, 115, 0.24); }
 .w-btn.ghost { background: #ffffff; color: #1c8f66; border: 2rpx solid #bfe7d5; box-sizing: border-box; }
-.w-tip { margin-top: auto; padding: 48rpx 0 calc(56rpx + env(safe-area-inset-bottom)); text-align: center; font-size: 22rpx; color: #a5a5a5; }
+.w-tip { padding: 32rpx 0 calc(44rpx + env(safe-area-inset-bottom)); text-align: center; font-size: 21rpx; color: #a5a5a5; }
 
-.pending-card { margin-top: 80rpx; background: #ffffff; border-radius: 28rpx; padding: 32rpx 30rpx; box-shadow: 0 6rpx 22rpx rgba(43, 182, 115, 0.08); }
-.pending-title { font-size: 32rpx; font-weight: 700; color: #1f1f1f; }
-.pending-text { margin-top: 14rpx; font-size: 24rpx; color: #777777; line-height: 1.7; }
-.pending-btn { margin-top: 24rpx; width: 100%; }
+.pending-card { margin-top: 12rpx; background: #ffffff; border-radius: 28rpx; padding: 28rpx 30rpx; box-shadow: 0 6rpx 22rpx rgba(43, 182, 115, 0.08); }
+.pending-title { font-size: 30rpx; font-weight: 700; color: #1f1f1f; }
+.pending-text { margin-top: 12rpx; font-size: 23rpx; color: #777777; line-height: 1.7; }
+.pending-btn { margin-top: 20rpx; width: 100%; }
 
 .mask { position: fixed; inset: 0; background: rgba(20, 26, 22, 0.45); z-index: 99; display: flex; align-items: flex-end; }
 .join-panel { width: 100%; box-sizing: border-box; background: #faf6ef; border-radius: 36rpx 36rpx 0 0; padding: 32rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); }

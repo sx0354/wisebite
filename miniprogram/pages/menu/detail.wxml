@@ -1,69 +1,148 @@
-<view class="page">
-  <view class="brandbar">
-    <view class="brand-logo">知</view>
-    <view class="brand-text">
-      <view class="brand-name">{{tab==='shopping' ? '食材清单' : '菜单推荐卡'}}</view>
-      <view class="brand-sub">家庭ID：{{familyId || '正在获取…'}}</view>
-    </view>
-    <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 实时生成</view>
-  </view>
-
+<view class="page menu-page">
   <view class="tabs">
-    <text class="tab {{tab==='detail'?'on':''}}" data-t="detail" bindtap="switchTab">菜品详情</text>
-    <text class="tab {{tab==='shopping'?'on':''}}" data-t="shopping" bindtap="switchTab">食材清单</text>
+    <view class="tab {{tab==='detail'?'on':''}}" data-t="detail" bindtap="switchTab">菜品详情</view>
+    <view class="tab {{tab==='shopping'?'on':''}}" data-t="shopping" bindtap="switchTab">食材清单</view>
   </view>
 
   <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:if="{{loadError && !loading}}" class="empty-state">
+    <view class="empty-msg">{{loadError}}</view>
+    <view class="empty-acts">
+      <view class="empty-btn" bindtap="retryLoad">重新加载</view>
+      <view class="empty-btn ghost" bindtap="goChat">去对话页</view>
+    </view>
+  </view>
 
+  <!-- 菜单推荐（菜品与营养）按 PRD 图 9-6 / 9-7 原型 -->
   <block wx:if="{{tab==='detail' && menu}}">
-    <view class="card hero-card">
-      <view class="ai-pill"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 实时生成</view>
-      <view class="h">{{menu.title || '本餐菜单'}}</view>
-      <view class="sub">{{menu.served_date}} · {{menu.meal_type}} · 合计约 {{menu.nutrition_summary.kcal || '--'}} kcal</view>
-    </view>
-
-    <view wx:for="{{menu.dishes}}" wx:key="name" class="card dish">
-      <view class="row-between"><view class="dish-title">{{item.name}}</view><text class="tag">{{item.role || '菜品'}}</text></view>
-      <view wx:if="{{item.kcal}}" class="meta">{{item.kcal}} kcal</view>
-      <view wx:for="{{item.ingredients}}" wx:key="standard_name" class="ing">· {{item.standard_name}} {{item.amount_g}}g</view>
-      <view wx:for="{{item.steps}}" wx:key="*this" class="step">{{index+1}}. {{item}}</view>
-    </view>
-
-    <view wx:if="{{menu.nutrition_summary}}" class="card">
-      <view class="h2">营养合计 <text class="tag tag-soft">估算值</text></view>
-      <view class="nutri-grid">
-        <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.protein || '--'}}g</view><view class="nl">蛋白质</view></view>
-        <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.fat || '--'}}g</view><view class="nl">脂肪</view></view>
-        <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.carb || '--'}}g</view><view class="nl">碳水</view></view>
-        <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.sodium || '--'}}mg</view><view class="nl">钠</view></view>
-        <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.fiber || '--'}}g</view><view class="nl">纤维</view></view>
+    <view class="hero">
+      <view class="hero-row">
+        <view class="hero-title">{{menu._head}}</view>
+        <view wx:if="{{mode !== 'takeout'}}" class="hero-kcal">约 {{menu._kcal || '--'}} kcal</view>
+        <view wx:elif="{{menu._takeout && menu._takeout.dish.kcal != null}}" class="hero-kcal">约 {{menu._takeout.dish.kcal}} kcal</view>
       </view>
-      <view class="meta">估算误差 {{menu.nutrition_summary.estimate_band || '约 ±20%'}}</view>
+      <view wx:if="{{mode !== 'takeout'}}" class="hero-sub">{{menu._date}} · 共 {{menu.dishes.length}} 道菜 · 按 {{menu._servings}} 人配量 · 点击菜品看做法与视频</view>
+      <view wx:elif="{{menu._takeout}}" class="hero-sub">{{menu._date}} · 单人外卖 · 1 人份</view>
     </view>
 
-    <view class="card"><view class="h2">配餐说明</view><view class="meta">{{menu.summary || '按在场成员的硬约束与目标配餐，营养为按配料估算值。'}}</view></view>
-    <view class="actions">
-      <button class="btn-green" bindtap="goShopping">食材清单</button>
-      <button class="btn-ghost" bindtap="takeoutHint">查找外卖（后续推出）</button>
+    <!-- 单人餐：大厨 / 外卖 双入口 -->
+    <view wx:if="{{menu._takeout}}" class="mode-tabs">
+      <view class="mode-tab {{mode==='self'?'on':''}}" data-m="self" bindtap="switchMode">大厨</view>
+      <view class="mode-tab {{mode==='takeout'?'on':''}}" data-m="takeout" bindtap="switchMode">外卖</view>
     </view>
-    <view class="disclaimer">营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准</view>
+
+    <block wx:if="{{mode==='self'}}">
+      <view wx:for="{{menu.dishes}}" wx:key="name" class="dish-card" data-idx="{{index}}" bindtap="openDish">
+        <view class="dish-head">
+          <text class="role {{item.role_cls}}">{{item.role_label}}</text>
+          <text class="dish-name">{{item.name}}</text>
+          <text class="dish-kcal">{{item.kcal != null ? item.kcal + ' kcal' : '-- kcal'}}</text>
+        </view>
+        <view class="dish-btns">
+          <view class="dbtn {{swappingDish === item.name ? 'busy' : ''}}" data-idx="{{index}}" catchtap="onSwapDish">{{swappingDish === item.name ? '换菜中…' : '换一下'}}</view>
+          <view class="dbtn" data-idx="{{index}}" catchtap="openDish">制作方法</view>
+        </view>
+      </view>
+
+      <view class="card nutri-card">
+        <view class="block-title">营养合计 <text class="soft-tag">估算值</text></view>
+        <view class="nutri-grid">
+          <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.protein != null ? menu.nutrition_summary.protein : '--'}}</view><view class="nl">蛋白 g</view></view>
+          <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.fat != null ? menu.nutrition_summary.fat : '--'}}</view><view class="nl">脂肪 g</view></view>
+          <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.carb != null ? menu.nutrition_summary.carb : '--'}}</view><view class="nl">碳水 g</view></view>
+          <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.sodium != null ? menu.nutrition_summary.sodium : '--'}}</view><view class="nl">钠 mg</view></view>
+          <view class="nutri-item"><view class="nv">{{menu.nutrition_summary.fiber != null ? menu.nutrition_summary.fiber : '--'}}</view><view class="nl">纤维 g</view></view>
+        </view>
+        <view class="nutri-est">营养为估算值 · 偏差约 {{menu.nutrition_summary.estimate_band || '±20%'}}</view>
+      </view>
+
+      <view wx:if="{{menu._explain}}" class="explain-card">
+        <view class="explain-title">营养配餐说明</view>
+        <view class="explain-text">{{menu._explain}}</view>
+      </view>
+
+      <view class="actions">
+        <button class="act-btn act-swap" bindtap="onSwap">换一桌</button>
+        <button class="act-btn" bindtap="goShopping">食材清单</button>
+        <button class="act-btn act-soon" bindtap="takeoutHint">
+          <text class="soon-main">查找外卖</text>
+          <text class="soon-tag">近期推出</text>
+        </button>
+      </view>
+    </block>
+
+    <!-- 外卖模式：单人外卖推荐（一道菜，1 人份，含推荐说明） -->
+    <block wx:else>
+      <view wx:if="{{menu._takeout}}" class="card takeout-card">
+        <view class="to-head">
+          <view class="to-name">{{menu._takeout.dish.name}}</view>
+          <view class="to-kcal">{{menu._takeout.dish.kcal != null ? '约 ' + menu._takeout.dish.kcal + ' kcal' : ''}}</view>
+        </view>
+        <view class="to-meta">{{menu._takeout.dish.portion || '1 人份'}} · 单人外卖 · 一道菜</view>
+        <view wx:if="{{menu._takeout.dish.flavor_options.length}}" class="to-flavors">
+          <text class="to-flavor-lab">口味可调</text>
+          <text wx:for="{{menu._takeout.dish.flavor_options}}" wx:key="*this" class="to-flavor">{{item}}</text>
+        </view>
+      </view>
+      <view wx:if="{{menu._takeout.reason}}" class="explain-card">
+        <view class="explain-title">外卖推荐理由</view>
+        <view class="explain-text">{{menu._takeout.reason}}</view>
+      </view>
+      <view class="to-full-note">外卖功能近期推出，暂不支持下单；商户、距离与价格将在接入后呈现。</view>
+      <view class="actions">
+        <button class="act-btn act-swap" bindtap="onSwap">换一桌</button>
+        <button class="act-btn act-disabled" bindtap="goShopping">食材清单</button>
+        <button class="act-btn act-soon" bindtap="takeoutHint">
+          <text class="soon-main">查找外卖</text>
+          <text class="soon-tag">近期推出</text>
+        </button>
+      </view>
+    </block>
+    <view class="ai-note">AI实时生成，不替代医生诊断与处方</view>
   </block>
 
-  <block wx:if="{{tab==='shopping'}}">
-    <view class="card summary-card">
-      <view class="h2">采购摘要</view>
-      <view class="meta">{{menu.meal_type || '本餐'}} · {{menu.served_date || '今日'}} · 共 {{shopping.length}} 种食材 · 已勾选 {{checkedCount}} 项</view>
+  <!-- 食材清单按 PRD 4.17：按菜品 / 按采购类别双视图，分组展示 -->
+  <block wx:if="{{tab==='shopping' && !loadError}}">
+    <view wx:if="{{fromPush}}" class="push-tip">凌晨采购提示：需买 {{shopping.length}} 样，明早按清单采购</view>
+
+    <view class="shop-toggle">
+      <view class="seg {{view==='dish'?'on':''}}" data-v="dish" bindtap="switchView">按菜品</view>
+      <view class="seg {{view==='category'?'on':''}}" data-v="category" bindtap="switchView">按采购类别</view>
     </view>
-    <view class="views"><text class="chip {{view==='dish'?'on':''}}" data-v="dish" bindtap="switchView">按菜品</text><text class="chip {{view==='category'?'on':''}}" data-v="category" bindtap="switchView">按采购类别</text></view>
-    <view class="card list-card">
-      <view wx:for="{{shopping}}" wx:key="name" class="shop-row">
-        <view class="shop-name">{{item.name}}<view class="meta">{{item.dish || item.category || '本餐食材'}}</view></view>
-        <text class="shop-amt">{{item.amount_text || (item.amount_g + 'g')}}</text>
-        <switch checked="{{checks[item.name]}}" data-key="{{item.name}}" bindchange="onCheck" color="#2bb673" />
+
+    <view class="shop-card">
+      <view class="shop-summary">
+        <view class="shop-title-row">
+          <text class="shop-title">食材清单</text>
+          <text class="shop-line1">{{shopHead}}</text>
+        </view>
+        <view class="shop-line2">共 {{shopping.length}} 种食材 · 整桌约 {{menu && menu._kcal ? menu._kcal : '--'}} kcal</view>
+        <view class="shop-line3">{{viewHint}}已勾选 {{checkedCount}} 项，复制时只复制勾选的食材；未勾选则复制全部。</view>
       </view>
-      <view wx:if="{{!shopping.length && !loading}}" class="empty">暂无食材数据</view>
+      <view class="shop-head">
+        <text class="shop-head-title">采购清单</text>
+        <text class="shop-all" bindtap="toggleAll">{{allChecked ? '取消全选' : '全选'}}</text>
+      </view>
+      <view wx:for="{{shopGroups}}" wx:key="title" wx:for-item="grp" wx:for-index="gi">
+        <view class="shop-group-title">{{grp.title}} <text class="grp-count">{{grp.items.length}} 样</text></view>
+        <view wx:for="{{grp.items}}" wx:key="check_key" wx:for-item="item" class="shop-row" data-key="{{item.check_key}}" bindtap="onCheckTap">
+          <view class="cbox {{checks[item.check_key] ? 'on' : ''}}">
+            <text wx:if="{{checks[item.check_key]}}" class="cbox-tick">✓</text>
+          </view>
+          <view class="shop-main">
+            <view class="shop-line">
+              <text class="shop-name">{{item.name}}</text>
+              <text class="shop-amt {{item.pending ? 'pending' : ''}}">{{item.amount_text || '待定'}}</text>
+            </view>
+            <view class="shop-use">用于：{{item.use_text}}</view>
+          </view>
+        </view>
+      </view>
+      <view wx:for="{{missingDishes}}" wx:key="*this" class="missing">该菜暂无法核对配料，未列入清单：{{item}}</view>
+      <view wx:if="{{!shopping.length && !loading}}" class="empty">暂无食材，先生成菜单</view>
     </view>
-    <view class="actions"><button class="btn-green" bindtap="copyList">复制食材清单</button></view>
-    <view class="disclaimer">勾选仅影响显示与复制；用量含 5% 损耗，大于 500g 用斤、大于 50g 用两</view>
+
+    <view class="copy-btn" bindtap="copyList">复制食材清单</view>
+    <view class="shop-foot">用量为估算值（含 5% 采购损耗），请按实际人数调整</view>
   </block>
 </view>

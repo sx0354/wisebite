@@ -30,7 +30,8 @@ page {
 .row { display: flex; align-items: center; }
 .row-between { display: flex; align-items: center; justify-content: space-between; }
 .divider { height: 1rpx; background: #f0ece5; margin: 18rpx 0; }
-.arrow { color: #b5b5b5; font-size: 32rpx; }
+/* 卡片右侧「明细 / 进入 ›」：与正文小字同字号，避免比标题还大 */
+.arrow { color: #b5b5b5; font-size: 24rpx; line-height: 1.4; flex-shrink: 0; margin-left: 12rpx; }
 
 /* 标签与按钮 */
 .tag { display: inline-block; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 20rpx; background: #e6f7f0; color: #1c8f66; margin-left: 10rpx; vertical-align: middle; }
@@ -38,10 +39,15 @@ page {
 .tag-soft { background: #eef4ff; color: #5478b8; }
 .btn-green { display: inline-flex; align-items: center; justify-content: center; background: #2bb673; color: #fff; font-size: 26rpx; font-weight: 600; border-radius: 40rpx; padding: 0 32rpx; height: 72rpx; line-height: 72rpx; border: none; }
 .btn-green::after { border: none; }
-.btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: #eaf8f2; color: #1c8f66; font-size: 24rpx; border-radius: 36rpx; padding: 0 28rpx; height: 64rpx; line-height: 64rpx; border: none; }
+/* 次级按钮：白底浅灰描边（对齐原型 .btn-ghost） */
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #3a4a42; font-size: 24rpx; border: 1rpx solid #e3ece7; border-radius: 36rpx; padding: 0 28rpx; height: 64rpx; line-height: 62rpx; }
 .btn-ghost::after { border: none; }
-.btn-mini { background: #eaf8f2; color: #1c8f66; font-size: 22rpx; border-radius: 28rpx; padding: 0 22rpx; height: 52rpx; line-height: 52rpx; border: none; }
+.btn-mini { display: inline-flex; align-items: center; justify-content: center; background: #eaf8f2; color: #1c8f66; font-size: 22rpx; border-radius: 28rpx; padding: 0 22rpx; height: 52rpx; line-height: 50rpx; border: none; }
 .btn-mini::after { border: none; }
+.btn-mini.btn-outline { background: #fff; color: #3a4a42; border: 1rpx solid #e3ece7; }
+.btn-dark { display: inline-flex; align-items: center; justify-content: center; background: #1f2a24; color: #fff; font-size: 24rpx; font-weight: 600; border-radius: 36rpx; padding: 0 28rpx; height: 64rpx; line-height: 64rpx; border: none; }
+.btn-dark::after { border: none; }
+.switch { transform: scale(.92); transform-origin: right center; }
 
 /* 提示与空态 */
 .loading, .empty { text-align: center; color: #9b9b9b; font-size: 24rpx; padding: 48rpx 24rpx; }

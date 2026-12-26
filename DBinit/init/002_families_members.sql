@@ -43,7 +43,7 @@ create table if not exists public.members (
   openid text not null,
   phone text,
   nickname text,
-  alias jsonb not null default '[]'::jsonb,
+  alias jsonb not null default '""'::jsonb,
   gender text not null default 'unknown',
   birth_year integer,
   height_cm numeric,
@@ -106,7 +106,7 @@ language plpgsql
 as $$
 declare
   v_family_id uuid;
-  v_code text := coalesce(nullif(p_family_code, ''), 'JT' || upper(substr(md5(random()::text), 1, 6)));
+  v_code text := coalesce(nullif(p_family_code, ''), 'JT-' || upper(substr(md5(random()::text), 1, 6)));
 begin
   select m.family_id into v_family_id
   from public.members m
@@ -121,8 +121,8 @@ begin
   values (v_code, p_openid, '我的家')
   returning id into v_family_id;
 
-  insert into public.members (family_id, openid, role, status)
-  values (v_family_id, p_openid, 'owner', 'active');
+  insert into public.members (family_id, openid, role, status, alias)
+  values (v_family_id, p_openid, 'owner', 'active', '""'::jsonb);
 
   insert into public.diet_rule_sets (family_id, member_id, version, hard_check_items, directional_preferences, nutrition_targets, member_snapshot, completion_state)
   values (v_family_id, null, 1, '[]'::jsonb, '[]'::jsonb, '{}'::jsonb, '{}'::jsonb, 'shell')

@@ -11,7 +11,7 @@ const StateAnnotation = Annotation.Root({
   member_id: Annotation(), user_text: Annotation(), messages: Annotation(),
   intent: Annotation(), slots: Annotation(), context_pack: Annotation(),
   member_basic: Annotation(), hard_check_items: Annotation(), constraint: Annotation(), season: Annotation(),
-  candidates: Annotation(), ingredients: Annotation(), final_dishes: Annotation(),
+  candidates: Annotation(), takeout_candidate: Annotation(), generation_error: Annotation(), swap: Annotation(), swap_count: Annotation(), ingredients: Annotation(), final_dishes: Annotation(),
   violations: Annotation(), check_report: Annotation(), validation_report: Annotation(),
   revision_count: Annotation(), step_count: Annotation(), tool_calls: Annotation(),
   final_payload: Annotation(), degradation: Annotation(), rec_id: Annotation()
@@ -52,9 +52,14 @@ graph.addConditionalEdges("validate", guards.route_after_validate, {
 graph.addEdge("conflict", "respond");
 graph.addEdge("respond", END);
 
+// 正常出餐路径为 9 个节点（normalize→route→collect_context→plan→generate→structure→hard_check→validate→respond），
+// 叠加最多 2 次 repair/recheck 后约 13 个节点；LangGraph 的 recursionLimit 按节点步数计数，
+// 低于 14 会直接抛 GraphRecursionError。这里设下限，避免环境变量旧值（如 8）导致每次推荐失败。
+const RECURSION_LIMIT = Math.max(Number(process.env.MAX_STEPS) || 20, 16);
+
 export const app = graph.compile({
   checkpointer: createCloudBaseCheckpointer(),
-  recursionLimit: Number(process.env.MAX_STEPS || 8)
+  recursionLimit: RECURSION_LIMIT
 });
 
 // 供数据接口/网关层调用：runGraph(input, config)

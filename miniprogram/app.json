@@ -3,13 +3,17 @@
     "pages/welcome/index",
     "pages/chat/index",
     "pages/menu/detail",
+    "pages/dish/index",
+    "pages/webview/index",
+    "pages/plan/index/index",
     "pages/profile/index/index",
     "pages/followup/index/index",
     "pages/reminder/index/index",
     "pages/push-settings/index/index",
     "pages/takeout/index/index",
     "pages/family/index/index",
-    "pages/settings/index/index"
+    "pages/settings/index/index",
+    "pages/points/index"
   ],
   "window": {
     "navigationBarTitleText": "知食·今天吃什么",
@@ -24,13 +28,42 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/chat/index", "text": "对话" },
-      { "pagePath": "pages/followup/index/index", "text": "记录" },
-      { "pagePath": "pages/profile/index/index", "text": "档案" },
-      { "pagePath": "pages/family/index/index", "text": "家庭" }
+      {
+        "pagePath": "pages/chat/index",
+        "text": "对话"
+      },
+      {
+        "pagePath": "pages/followup/index/index",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "档案"
+      },
+      {
+        "pagePath": "pages/family/index/index",
+        "text": "家庭"
+      }
     ]
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取您所在城市，判断当地可得食材与本地菜系；不会推断籍贯"
+    },
+    "scope.record": {
+      "desc": "用于语音记录血压等测量数值"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
   "style": "v2",
   "lazyCodeLoading": "requiredComponents",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "plugins": {
+    "WechatSI": {
+      "version": "0.3.10",
+      "provider": "wx069ba97219f66d99"
+    }
+  }
 }

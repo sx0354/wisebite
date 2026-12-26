@@ -2,9 +2,11 @@
   <view class="brandbar">
     <view class="brand-logo">知</view>
     <view class="brand-text"><view class="brand-name">单人餐与外卖</view><view class="brand-sub">一人就餐的小份量方案</view></view>
-    <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 生成内容</view>
   </view>
-  <view class="card"><view class="h">单人餐方案</view><view class="meta">为一个人做饭时，推荐小份量、少油烟的家常做法。</view></view>
-  <view wx:if="{{disabled}}" class="card"><view class="h2">外卖入口 <text class="tag tag-warn">后续推出</text></view><view class="meta">功能后续推出，当前不可下单。</view></view>
-  <block wx:else><view wx:for="{{items}}" wx:key="merchant_name" class="card"><view class="h2">{{item.merchant_name}}</view><view class="meta">人均 {{item.price_per_person}} 元 · {{item.distance_m}} m</view></view></block>
+  <view wx:if="{{loading}}" class="loading">正在查找最近的单人餐方案…</view>
+  <block wx:else>
+    <view class="card"><view class="h">单人餐方案</view><view class="meta">为一个人做饭时，推荐小份量、少油烟的家常做法；切到「外卖」可看单人外卖推荐与口味建议。</view></view>
+    <!-- PRD 7.9#10/#12：下单入口统一「后续推出」，不渲染可点击的商户/下单按钮 -->
+    <view class="card"><view class="h2">外卖 · 后续推出</view><view class="meta">当前暂无单人外卖推荐。可到「对话」里说「今天一人食」生成，之后在此以「外卖」模式查看；暂不支持下单。</view><view class="btns"><button class="btn-mini" bindtap="goChat">去对话生成</button></view></view>
+  </block>
 </view>

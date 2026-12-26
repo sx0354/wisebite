@@ -20,13 +20,16 @@ Page({
     this.setData({ checking: true });
     try {
       const tok = await app.ensureToken();
-      if (!tok) { this.setData({ checking: false }); return; }
-      const r = await api.get("/v1/profile/family").catch(() => null);
-      if (r && r.family && r.family.id) {
-        this.enterChat(r.family);
-        return;
+      if (tok) {
+        // 只以本机缓存判定首启是否完成：清除缓存或首次安装后，均回到本页（创建家庭 / 加入家庭）
+        const fid = wx.getStorageSync("familyId");
+        if (fid) {
+          this.enterChat({ id: fid, family_code: wx.getStorageSync("familyCode") || "" });
+          return;
+        }
       }
     } catch (e) { /* 未建家庭时停在首启页 */ }
+    console.log("[首启] 未检测到已完成的家庭，停留在首启页（创建家庭 / 加入家庭）");
     const pending = wx.getStorageSync("joinPending") ? "已提交加入申请，请让家庭管理员在「家庭」页审批通过后，再点击下方刷新。" : "";
     this.setData({ checking: false, pending });
   },

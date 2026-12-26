@@ -5,7 +5,6 @@
       <view class="brand-name">我的档案</view>
       <view class="brand-sub">{{family.family_name || '我的家'}} · 共 {{members.length}} 位成员</view>
     </view>
-    <view class="ai-flag">规则 v{{rules.version || '1'}}</view>
   </view>
 
   <!-- 成员切换标签 -->
@@ -15,25 +14,40 @@
 
   <view wx:if="{{loading}}" class="loading">加载中…</view>
   <block wx:else>
-    <!-- 个人概览卡 -->
+    <!-- 个人概览卡：按 PRD P04 原型居中布局 -->
     <view class="card profile-top">
-      <view class="row">
-        <view class="avatar">{{activeMember.alias ? activeMember.alias.slice(0,1) : '我'}}</view>
-        <view class="pinfo">
-          <view class="h">{{activeMember.alias || '家庭成员'}} <text class="tag">{{activeMember.role || '成员'}}</text></view>
-          <view class="meta">{{activeMember.gender || '未填'}} · {{activeMember.birth_year || '----'}}年生 · {{activeMember.native_place || '籍贯未填'}}</view>
-          <view class="photo-btns">
-            <button class="btn-mini" bindtap="openEdit">补充身体信息</button>
-            <button class="btn-mini" bindtap="changePhoto">换照片</button>
-          </view>
-        </view>
+      <view class="avatar-wrap" bindtap="changePhoto">
+        <image wx:if="{{activeMember.avatar_url}}" class="avatar-big" src="{{activeMember.avatar_url}}" mode="aspectFill" />
+        <image wx:else class="avatar-big" src="/assets/icons/avatar-default.png" mode="aspectFit" />
       </view>
-      <view class="divider"></view>
+      <view class="pname">{{activeMember.alias || '家庭成员'}}<text class="tag">{{activeMember.role_label || '家庭成员'}}</text></view>
+      <view class="pmeta">{{activeMember.age ? activeMember.age + ' 岁' : '年龄未填'}} · {{activeMember.native_place || '籍贯未填'}}</view>
       <view class="metrics">
         <view class="metric"><view class="mv">{{activeMember.height_cm || '--'}}</view><view class="ml">身高 cm</view></view>
         <view class="metric"><view class="mv">{{activeMember.weight_kg || '--'}}</view><view class="ml">体重 kg</view></view>
         <view class="metric"><view class="mv">{{activeMember.bmi || '--'}}</view><view class="ml">BMI</view></view>
       </view>
+      <view class="profile-btns">
+        <button class="pbtn pbtn-main" bindtap="openEdit">补充身体信息</button>
+        <button class="pbtn" bindtap="changePhoto">换照片</button>
+      </view>
+    </view>
+
+    <!-- PRD 4.18：家庭积分卡片（余额为 0 时显示「邀请家人可获得积分」） -->
+    <view class="card row-between card-tap" bindtap="goPoints">
+      <view>
+        <view class="h2">家庭积分</view>
+        <view class="meta">{{points.balance > 0 ? '余额 ' + points.balance + ' 分 · 本月获得 ' + points.month_earned + ' 分' : '邀请家人可获得积分'}}</view>
+      </view>
+      <view class="arrow">明细 ›</view>
+    </view>
+
+    <view class="card row-between card-tap" bindtap="goPlan">
+      <view>
+        <view class="h2">健康计划</view>
+        <view class="meta">减脂 / 控糖 / 增肌 / 自定义 · 坚持度与里程碑</view>
+      </view>
+      <view class="arrow">进入 ›</view>
     </view>
 
     <view class="card row-between">
@@ -44,17 +58,30 @@
     <view class="section-title">健康与偏好档案</view>
     <view class="card">
       <view class="row-between"><view class="h2">个人标注 · 疾病禁忌</view><text class="tag tag-warn">硬约束</text></view>
-      <view wx:for="{{rules.hard_check_items}}" wx:key="check_code" class="meta">· {{item.check_code}}</view>
+      <view wx:for="{{rules.hard_check_items}}" wx:key="key" class="rule-row">
+        <view class="rule-text">· {{item.fact_key || item.check_code}}</view>
+        <view class="rule-ops">
+          <text class="rule-op op-w" data-item="{{item.item_key}}" data-action="revoke" bindtap="onCorrectRule">不对</text>
+          <text class="rule-op op-g" data-item="{{item.item_key}}" data-action="to_preference" bindtap="onCorrectRule">改为偏好</text>
+          <text class="rule-op op-r" data-item="{{item.item_key}}" data-action="revoke" bindtap="onCorrectRule">撤销</text>
+        </view>
+      </view>
       <view wx:if="{{!rules.hard_check_items.length}}" class="meta">暂无硬性禁忌</view>
       <view class="divider"></view>
       <view class="row-between"><view class="h2">出生地 · 主食与口味偏好</view><text class="tag tag-soft">软偏好</text></view>
       <view class="meta">籍贯 {{activeMember.native_place || '未填'}} · 主食偏好 {{activeMember.staple_pref || '未填'}}</view>
+      <view class="divider"></view>
+      <view class="row-between"><view class="h2">现居地 · 地域识别</view><text class="tag tag-soft">{{activeMember.region_source === 'location_authorized' ? '定位授权' : (activeMember.region_source === 'user_selected' ? '手动选择' : '默认')}}</text></view>
+      <view class="meta">{{activeMember.residence_city || '尚未获取现居城市（仅用于可得食材与本地菜系，不推断籍贯）'}}</view>
+      <view class="photo-btns">
+        <button class="btn-mini" loading="{{locating}}" bindtap="onDetectLocation">授权定位获取城市</button>
+        <button class="btn-mini" bindtap="onManualCity">手动选择城市</button>
+      </view>
     </view>
 
     <view class="section-title">日常测量记录</view>
     <view class="card row-between card-tap" bindtap="goFamily"><view class="h2">家庭管理与成员邀请</view><view class="arrow">›</view></view>
     <view wx:if="{{region}}" class="card"><view class="h2">地域画像 · {{region.region_code}}</view></view>
-    <view class="disclaimer">营养为按配料估算值，误差约 ±20%；医疗建议以医嘱为准</view>
   </block>
 
   <!-- 身体信息采集 / 建档表单（首页引导直达） -->
@@ -77,7 +104,7 @@
       </view>
       <view class="field">
         <view class="fl">出生年份</view>
-        <input class="fi" type="number" maxlength="4" data-field="birth_year" value="{{form.birth_year}}" bindinput="onFormInput" placeholder="如 1978" />
+        <input class="fi" type="number" maxlength="4" data-field="birth_year" value="{{form.birth_year}}" bindinput="onFormInput" placeholder="如 1978（用于换算年龄）" />
       </view>
       <view class="field">
         <view class="fl">身高 cm</view>

@@ -1,0 +1,5 @@
+<web-view wx:if="{{allowed}}" src="{{url}}"></web-view>
+<view wx:else class="fallback">
+  <view class="t">暂无可播放的视频链接</view>
+  <view class="d">该菜暂无匹配视频，可按页面中的做法步骤烹饪。</view>
+</view>

@@ -1,1 +1,2 @@
-.pkv { font-size: 28rpx; color: #1c8f66; font-weight: 600; }
+.pkv { font-size: 28rpx; color: #1f1f1f; font-weight: 600; }
+.tip { display: block; text-align: left; font-size: 21rpx; color: #7d8a83; background: #f1f6f3; border-radius: 20rpx; margin: 0 24rpx 20rpx; padding: 18rpx 22rpx; line-height: 1.7; }

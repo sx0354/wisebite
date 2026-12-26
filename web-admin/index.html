@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知食AI管家 · 管理后台</title>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#25211c;--muted:#7c746a;--line:#e9e2d7;--green:#2bb673;--green-d:#1f9a5f;--green-l:#e8f7ef;--red:#d9534f;--amber:#d99136;--shadow:0 2px 12px rgba(60,45,25,.06)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px}
+.hidden{display:none!important}
+/* 登录 */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6efe2,#e9f6ee)}
+.login-card{width:380px;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(40,60,40,.12);padding:36px 32px}
+.login-logo{width:52px;height:52px;border-radius:14px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin:0 auto 14px}
+.login-card h1{margin:0 0 4px;font-size:22px;text-align:center}
+.login-card .sub{color:var(--muted);text-align:center;margin-bottom:24px;font-size:13px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.btn{background:var(--green);color:#fff;padding:10px 16px;font-weight:600}
+.btn:hover{background:var(--green-d)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:#f2ede4;color:var(--ink)}
+.btn-sm{padding:6px 11px;font-size:12px;font-weight:500}
+.btn-danger{background:var(--red)}
+.btn-block{width:100%}
+.err{color:var(--red);font-size:12px;min-height:18px;margin-top:6px}
+/* 布局 */
+#app{display:flex;min-height:100vh}
+aside{width:222px;background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.brand b{font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);cursor:pointer;margin-bottom:3px;font-size:13px}
+.nav-item:hover{background:#f6f2ea;color:var(--ink)}
+.nav-item.active{background:var(--green-l);color:var(--green-d);font-weight:600}
+.nav-item .ico{width:18px;text-align:center;font-size:15px}
+main{flex:1;min-width:0;padding:22px 28px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+header h2{margin:0;font-size:20px}
+header .who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.badge{background:var(--green-l);color:var(--green-d);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none;font-size:13px}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;color:var(--green-d);margin-top:4px}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#fbf9f5;white-space:nowrap}
+tr:hover td{background:#fdfbf7}
+pre{white-space:pre-wrap;word-break:break-all;margin:0;font-size:11px;color:var(--muted);max-height:160px;overflow:auto;background:#f7f4ee;padding:8px;border-radius:6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;background:#f0ece4;color:var(--muted)}
+.pill.ok{background:var(--green-l);color:var(--green-d)}
+.pill.warn{background:#fdf3e3;color:#a66a1b}
+.pill.bad{background:#fbeaea;color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:28px}
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(30,26,20,.42);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{width:440px;max-width:92vw;max-height:86vh;overflow:auto;background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 16px 50px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal .desc{color:var(--muted);font-size:12px;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#25211c;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.switch{position:relative;display:inline-block;width:36px;height:20px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#d7d0c4;border-radius:20px;transition:.2s}
+.slider:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider:before{transform:translateX(16px)}
+@media(max-width:760px){aside{width:64px;padding:12px 6px}.nav-item span.txt,.brand span.txt{display:none}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">知</div>
+    <h1>知食AI管家 · 管理后台</h1>
+    <div class="sub">思想元素 · 家庭健康配餐运营平台</div>
+    <div class="field"><label>管理员账号</label><input id="u" value="admin" autocomplete="username"></div>
+    <div class="field"><label>密码</label><input id="p" type="password" placeholder="请输入密码" autocomplete="current-password"></div>
+    <div id="loginErr" class="err"></div>
+    <button id="loginBtn" class="btn btn-block">登 录</button>
+    <div class="sub" style="margin:16px 0 0;font-size:11px">首次登录自动初始化管理员账号（初始密码取云端 ADMIN_DEFAULT_PASSWORD），请登录后尽快修改</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="mark">知</div><div><b>知食AI管家</b><small>运营管理中台</small></div></div>
+    <div id="nav"></div>
+  </aside>
+  <main>
+    <header>
+      <h2 id="pageTitle">运营看板</h2>
+      <div class="who"><span id="who"></span><button id="logout" class="btn btn-ghost btn-sm">退出</button></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+// 后台页面由 admin 云函数同源直出（https://<env>.app.tcloudbase.com/admin/），fetch 走同源 /admin/*，不跨域。
+// 若旧链接仍指向静态托管（tcloudbaseapp.com），自动跳到同源地址，避免网关 CORS 多值头导致 Failed to fetch。
+const API_HOST = "https://env-d2gnfannv88df6587-1314650172.ap-shanghai.app.tcloudbase.com";
+const SAME_ORIGIN_ADMIN = API_HOST + "/admin/";
+if (/\.tcloudbaseapp\.com$/i.test(location.hostname)) { location.replace(SAME_ORIGIN_ADMIN); }
+const API = /\.app\.tcloudbase\.com$/i.test(location.hostname) ? (location.origin + "/admin") : (API_HOST + "/admin");
+const MODULES = [
+  {id:"dashboard",name:"运营看板",ico:"📊"},
+  {id:"knowledge",name:"知识库与规则",ico:"📚"},
+  {id:"profile",name:"地域画像与计划模板",ico:"🗺️"},
+  {id:"flags",name:"灰度与功能开关",ico:"🎚️"},
+  {id:"content",name:"内容审核",ico:"✅"},
+  {id:"points",name:"积分管理",ico:"🎁"},
+  {id:"push",name:"推送与任务",ico:"🔔"},
+  {id:"logs",name:"日志与追踪",ico:"📜"},
+  {id:"tickets",name:"客服工单",ico:"🎫"},
+  {id:"system",name:"系统维护",ico:"⚙️"}
+];
+let TOKEN = sessionStorage.getItem("wb_admin_token") || "";
+let ME = null, CUR = "dashboard", STATE = {range:"day", ktype:"food", ltype:"recommendation", page:1};
+
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(v){if(v==null)return "-";if(typeof v==="object")return JSON.stringify(v);return esc(v);}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+async function api(path,method="GET",body){const r=await fetch(API+path,{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN},body:body?JSON.stringify(body):undefined});const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{j={raw:txt}}if(!r.ok)throw new Error(j.message||j.code||("HTTP "+r.status));return j.data||j;}
+function has(m){return (ME?.permissions||[]).includes(m);}
+function modal(html){document.getElementById("modalRoot").innerHTML='<div class="mask"><div class="modal">'+html+'</div></div>';}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";}
+
+// 高风险操作二次确认：先申请理由 token，再执行动作
+async function confirmAction(action,title,desc,run){
+  return new Promise(resolve=>{
+    modal('<h3>'+esc(title)+'</h3><div class="desc">'+esc(desc)+'</div><div class="field"><label>操作理由（不少于 4 个字，写入审计日志）</label><textarea id="cfReason" rows="3" placeholder="例如：根据客服工单 #123 核对后调整"></textarea></div><div class="modal-actions"><button class="btn btn-ghost" id="cfCancel">取消</button><button class="btn" id="cfOk">确认执行</button></div>');
+    document.getElementById("cfCancel").onclick=()=>{closeModal();resolve(false);};
+    document.getElementById("cfOk").onclick=async()=>{
+      const reason=document.getElementById("cfReason").value.trim();
+      if(reason.length<4){toast("请填写不少于 4 个字的操作理由");return;}
+      try{const c=await api("/auth/confirm","POST",{reason,action});closeModal();await run(c.confirm_token,reason);resolve(true);}
+      catch(e){toast(e.message);}
+    };
+  });
+}
+function table(rows,cols,emptyText="暂无数据"){
+  if(!rows||!rows.length)return '<div class="empty">'+esc(emptyText)+'</div>';
+  return '<div style="overflow:auto"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c.t)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c.f?c.f(r):fmt(r[c.k]))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+function jsonCell(v){return '<pre>'+esc(typeof v==="object"?JSON.stringify(v,null,1):v)+'</pre>';}
+function statusPill(s){const v=String(s||"");return '<span class="pill '+(/ok|done|active|success|published|closed/.test(v)?"ok":/fail|error|rejected/.test(v)?"bad":/pending|paused|open|draft/.test(v)?"warn":"")+'">'+esc(v||"-")+'</span>';}
+
+async function renderNav(){
+  document.getElementById("who").innerHTML='<span class="badge">'+esc(ME.role)+'</span> '+esc(ME.username);
+  document.getElementById("nav").innerHTML=MODULES.filter(m=>has(m.id)).map(m=>'<div class="nav-item '+(CUR===m.id?"active":"")+'" data-m="'+m.id+'"><span class="ico">'+m.ico+'</span><span class="txt">'+esc(m.name)+'</span></div>').join("");
+  document.querySelectorAll(".nav-item").forEach(el=>el.onclick=()=>{CUR=el.dataset.m;renderAll();});
+}
+
+async function renderAll(){
+  await renderNav();
+  const m=MODULES.find(x=>x.id===CUR)||MODULES[0];
+  document.getElementById("pageTitle").textContent=m.name;
+  const v=document.getElementById("view");
+  v.innerHTML='<div class="empty">加载中…</div>';
+  try{await ({dashboard:viewDashboard,knowledge:viewKnowledge,profile:viewProfile,flags:viewFlags,content:viewContent,points:viewPoints,push:viewPush,logs:viewLogs,tickets:viewTickets,system:viewSystem}[CUR])(v);}
+  catch(e){v.innerHTML='<div class="card"><div class="err">加载失败：'+esc(e.message)+'</div></div>';}
+}
+
+async function viewDashboard(v){
+  const d=await api("/dashboard?range="+STATE.range);
+  const cards=[["家庭活跃数",d.dau,"当前范围"],["推荐生成数",d.rec_count,"菜单卡产出"],["推送成功率",d.success_rate+"%","单位 %"],["P50 / P90 耗时",(d.p50_ms||0)+" / "+(d.p90_ms||0)+" ms","链路延迟"],["降级率",(d.degrade_rate||0),"降级占比"],["提醒完成率",(d.reminder_completion_rate||0)+"%","共 "+d.reminder_total+" 条"],["健康计划完成率",(d.plan_completion_rate||0)+"%","共 "+d.plan_count+" 个"],["积分发放笔数",d.points_issued,"当前范围"],["推送任务总数",d.push_tasks,"含待重试"]];
+  v.innerHTML='<div class="toolbar"><span>统计范围</span>'+["day","week","month"].map(r=>'<button class="btn btn-sm '+(STATE.range===r?"":"btn-ghost")+'" data-r="'+r+'">'+({day:"近 24 小时",week:"近 7 天",month:"近 30 天"}[r])+'</button>').join("")+'</div><div class="kpis">'+cards.map(c=>'<div class="kpi"><div class="k">'+c[0]+'</div><div class="v">'+esc(c[1])+'</div><div class="s">'+c[2]+'</div></div>').join("")+'</div><div class="card"><h3>指标口径</h3><p style="color:var(--muted);margin:0;font-size:13px">活跃家庭数按 families.status=active 统计；推荐数按 recommendation_logs 创建时间统计；推送成功率 = 1 − failed/total；提醒完成率与计划完成率来源于执行记录与目标表；积分发放笔数按 points_transactions 统计。</p></div>';
+  v.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{STATE.range=b.dataset.r;renderAll();});
+}
+
+async function viewKnowledge(v){
+  const d=await api("/knowledge?type="+STATE.ktype+"&page="+STATE.page);
+  const cols=STATE.ktype==="food"?[{t:"食物",k:"name"},{t:"分类",k:"category"},{t:"热量/100g",k:"kcal_per_100g"},{t:"营养",f:r=>jsonCell(r.nutrients||r)}]:[{t:"标识",k:"region_code"},{t:"版本",k:"version"},{t:"内容",f:r=>jsonCell(r.payload||r)}];
+  v.innerHTML='<div class="card"><h3>知识库与规则版本</h3><div class="toolbar">'+[["food","食材营养库"],["region","地域画像"],["rule","饮食规则集"]].map(x=>'<button class="btn btn-sm '+(STATE.ktype===x[0]?"":"btn-ghost")+'" data-k="'+x[0]+'">'+x[1]+'</button>').join("")+'<span class="spacer"></span><span class="pill">共 '+d.total+' 条</span><button class="btn btn-sm" id="pubBtn">发布新版本</button></div>'+table(d.items,cols)+'</div>';
+  v.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{STATE.ktype=b.dataset.k;STATE.page=1;renderAll();});
+  document.getElementById("pubBtn").onclick=()=>confirmAction("knowledge.publish","发布知识库版本","发布后新版本将进入灰度校验，请确认数据已复核",async(token,reason)=>{await api("/knowledge/publish","POST",{version:Date.now(),confirm_token:token,reason});toast("已提交发布");});
+}
+
+async function viewProfile(v){
+  const d=await api("/profile");
+  v.innerHTML='<div class="card"><h3>地域画像</h3>'+table(d.regions,[{t:"地域编码",k:"region_code"},{t:"版本",k:"version"},{t:"配置",f:r=>jsonCell(r.payload)}],"暂无地域画像")+'</div><div class="card"><h3>健康计划模板（PRD 4.14）</h3>'+table(d.templates,[{t:"模板",k:"plan_type"},{t:"核心目标",k:"core_goal"},{t:"饮食方向",k:"meal_direction"}])+'</div>';
+}
+
+async function viewFlags(v){
+  const d=await api("/flags");
+  const rows=d.items||[];
+  v.innerHTML='<div class="card"><h3>灰度与功能开关</h3><p style="color:var(--muted);font-size:12px;margin-top:-6px">开关变更属于高风险操作，需填写理由并写入审计日志。</p>'+table(rows,[{t:"开关 Key",k:"key"},{t:"说明",k:"description"},{t:"状态",f:r=>'<label class="switch"><input type="checkbox" data-key="'+esc(r.key)+'" '+(r.enabled?"checked":"")+'><span class="slider"></span></label>'},{t:"灰度规则",f:r=>jsonCell(r.gray_rule)},{t:"更新人",k:"updated_by"},{t:"更新时间",k:"updated_at"}])+'</div>';
+  v.querySelectorAll("input[type=checkbox][data-key]").forEach(cb=>cb.onchange=()=>{
+    const key=cb.dataset.key,want=cb.checked;
+    cb.checked=!want;
+    confirmAction("flags.update","切换功能开关 "+key,"将设置为 "+(want?"启用":"停用")+"；请确认灰度范围已评估",async(token,reason)=>{
+      await api("/flags/"+encodeURIComponent(key),"PUT",{enabled:want,confirm_token:token,reason});toast("已更新开关");renderAll();
+    });
+  });
+}
+
+async function viewContent(v){
+  const d=await api("/content?page="+STATE.page);
+  v.innerHTML='<div class="card"><h3>内容审核与推荐日志</h3><div class="toolbar"><span class="pill">共 '+(d.total||0)+' 条</span></div>'+table(d.items,[
+    {t:"ID",f:r=>esc(String(r.id||"").slice(0,8))},{t:"供餐日期",k:"served_date"},{t:"餐次",k:"meal_type"},{t:"营养报告",f:r=>jsonCell(r.nutrition_report)},{t:"校验报告",f:r=>jsonCell(r.validation_report)},{t:"反馈",k:"feedback_state"},
+    {t:"操作",f:r=>'<button class="btn btn-sm btn-ghost" data-id="'+esc(r.id)+'">标记已审</button>'}
+  ])+'</div>';
+  v.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{await api("/content/review/"+b.dataset.id,"POST",{result:"approved"});toast("已标记审核通过");});
+}
+
+async function viewPoints(v){
+  const [rules,tx]=await Promise.all([api("/points/rules"),api("/points?page="+STATE.page)]);
+  v.innerHTML='<div class="card"><h3>积分规则</h3>'+table(Object.entries(rules.rules||rules).map(([k,val])=>({key:k,value:val})),[{t:"规则项",k:"key"},{t:"值",k:"value"}])+'</div><div class="card"><h3>积分流水</h3>'+table(tx.items||[],[
+    {t:"时间",k:"created_at"},{t:"家庭",f:r=>esc(String(r.family_id||"").slice(0,8))},{t:"类型",k:"type"},{t:"变动",k:"amount"},{t:"余额",k:"balance_after"},{t:"说明",k:"remark"}
+  ])+'</div><div class="card"><h3>人工调分</h3><div class="toolbar"><input id="adjFamily" placeholder="家庭 ID"><input id="adjDelta" type="number" placeholder="增减积分（可负）"><input id="adjTicket" placeholder="工单号"><input id="adjReason" placeholder="调分原因"><button class="btn btn-sm" id="adjBtn">提交调分</button></div></div>';
+  document.getElementById("adjBtn").onclick=()=>confirmAction("points.adjust","人工调分","调分将写入 points_transactions 并更新账户余额",async(token,reason)=>{
+    const body={family_id:document.getElementById("adjFamily").value.trim(),delta:Number(document.getElementById("adjDelta").value),ticket_no:document.getElementById("adjTicket").value.trim(),reason:document.getElementById("adjReason").value.trim()||reason,confirm_token:token};
+    await api("/points/adjust","POST",body);toast("调分成功");renderAll();
+  });
+}
+
+async function viewPush(v){
+  const d=await api("/push?page="+STATE.page);
+  v.innerHTML='<div class="card"><h3>推送与任务</h3>'+table(d.items||[],[
+    {t:"计划时间",k:"scheduled_at"},{t:"供餐日期",k:"serve_date"},{t:"状态",f:r=>statusPill(r.status)},{t:"重试次数",k:"retry_count"},{t:"失败原因",k:"fail_reason"},{t:"内容",f:r=>jsonCell(r.content)},
+    {t:"操作",f:r=>'<div class="row-actions"><button class="btn btn-sm btn-ghost" data-act="retry" data-id="'+esc(r.id)+'">重试</button><button class="btn btn-sm btn-ghost" data-act="cancel" data-id="'+esc(r.id)+'">取消</button></div>'}
+  ],'暂无推送任务')+'</div>';
+  v.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{await api("/push/"+b.dataset.act+"/"+b.dataset.id,"POST",{});toast("已提交");renderAll();});
+}
+
+async function viewLogs(v){
+  const q="?type="+(STATE.ltype==="audit"?"audit":"recommendation")+"&page="+STATE.page;
+  const d=await api("/logs"+q);
+  const cols=STATE.ltype==="audit"?[{t:"时间",k:"created_at"},{t:"动作",k:"action"},{t:"目标类型",k:"target_type"},{t:"目标 ID",k:"target_id"},{t:"详情",f:r=>jsonCell(r.after_data||r.before_data)}]
+    :[{t:"时间",k:"created_at"},{t:"Trace",k:"trace_id"},{t:"家庭",f:r=>esc(String(r.family_id||"").slice(0,8))},{t:"耗时(ms)",k:"latency_ms"},{t:"用户动作",k:"user_action"},{t:"详情",f:r=>jsonCell(r.request)}];
+  v.innerHTML='<div class="card"><h3>日志与追踪</h3><div class="toolbar">'+[["recommendation","推荐追踪"],["audit","管理审计"]].map(x=>'<button class="btn btn-sm '+(STATE.ltype===x[0]?"":"btn-ghost")+'" data-l="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'+table(d.items,cols)+'</div>';
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{STATE.ltype=b.dataset.l;renderAll();});
+}
+
+async function viewTickets(v){
+  const d=await api("/tickets?page="+STATE.page);
+  v.innerHTML='<div class="card"><h3>客服工单</h3><div class="toolbar"><input id="tkFamily" placeholder="家庭 ID（新建用）"><input id="tkCat" placeholder="分类"><input id="tkContent" placeholder="工单内容"><button class="btn btn-sm" id="tkCreate">新建工单</button></div>'+table(d.items||[],[
+    {t:"创建时间",k:"created_at"},{t:"家庭",f:r=>esc(String(r.family_id||"").slice(0,8))},{t:"分类",k:"category"},{t:"优先级",k:"priority"},{t:"状态",f:r=>statusPill(r.status)},{t:"内容",k:"content"},
+    {t:"操作",f:r=>'<div class="row-actions"><button class="btn btn-sm btn-ghost" data-act="reply" data-id="'+esc(r.id)+'">回复</button><button class="btn btn-sm btn-ghost" data-act="close" data-id="'+esc(r.id)+'">关闭</button></div>'}
+  ],'暂无工单')+'</div>';
+  document.getElementById("tkCreate").onclick=async()=>{await api("/tickets/create","POST",{family_id:document.getElementById("tkFamily").value.trim(),category:document.getElementById("tkCat").value.trim(),content:document.getElementById("tkContent").value.trim()});toast("已创建");renderAll();};
+  v.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.act==="close"){await api("/tickets/close/"+b.dataset.id,"POST",{});toast("已关闭");renderAll();return;}
+    modal('<h3>回复工单</h3><div class="field"><label>回复内容</label><textarea id="tkReply" rows="4"></textarea></div><div class="modal-actions"><button class="btn btn-ghost" id="rpCancel">取消</button><button class="btn" id="rpOk">发送</button></div>');
+    document.getElementById("rpCancel").onclick=closeModal;
+    document.getElementById("rpOk").onclick=async()=>{await api("/tickets/reply/"+b.dataset.id,"POST",{reply:document.getElementById("tkReply").value.trim(),status:"replied"});closeModal();toast("已回复");renderAll();};
+  });
+}
+
+async function viewSystem(v){
+  v.innerHTML='<div class="card"><h3>系统维护</h3><p style="color:var(--muted);font-size:13px">重置业务数据仅超级管理员可执行，将清空推荐日志、菜单历史、菜品反馈、次日预排、推送任务与候选缓存，不删除家庭、成员、档案、健康计划与积分数据。执行前请完成数据库备份。</p>'+
+  (ME.role==="super_admin"?'<button class="btn btn-danger" id="resetBtn">重置业务数据（高风险）</button>':'<span class="pill">仅 super_admin 可见高危操作</span>')+'</div>';
+  const b=document.getElementById("resetBtn");
+  if(b)b.onclick=()=>confirmAction("system.reset-business","重置业务数据","此操作不可逆，仅清空业务推荐与推送记录；请确认已备份",async(token,reason)=>{
+    await api("/system/reset-business","POST",{confirm:true,confirm_token:token,reason});toast("业务数据已重置");
+  });
+}
+
+async function boot(){
+  if(!TOKEN){document.getElementById("login").classList.remove("hidden");return;}
+  try{ME=await api("/auth/me");document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");await renderAll();}
+  catch{TOKEN="";sessionStorage.removeItem("wb_admin_token");document.getElementById("login").classList.remove("hidden");}
+}
+document.getElementById("loginBtn").onclick=async()=>{
+  const err=document.getElementById("loginErr");err.textContent="";
+  const btn=document.getElementById("loginBtn");btn.disabled=true;
+  try{
+    const r=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value.trim(),password:document.getElementById("p").value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.message||"账号或密码错误");
+    TOKEN=j.token;sessionStorage.setItem("wb_admin_token",TOKEN);await boot();
+  }catch(e){
+    const msg=String(e && e.message || e);
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) err.textContent="无法连接后台接口（"+API+"）：请改用 "+SAME_ORIGIN_ADMIN+" 打开后台（同一账号密码），或检查本机网络/代理后重试";
+    else err.textContent=msg;
+  }finally{btn.disabled=false;}
+};
+document.getElementById("logout").onclick=()=>{TOKEN="";ME=null;sessionStorage.removeItem("wb_admin_token");document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden");};
+boot();
+</script>
+</body>
+</html>

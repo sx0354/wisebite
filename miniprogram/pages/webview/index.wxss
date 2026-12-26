@@ -1,0 +1,3 @@
+.fallback { padding: 80rpx 40rpx; text-align: center; }
+.t { font-size: 32rpx; font-weight: 700; color: #1f1f1f; }
+.d { font-size: 24rpx; color: #8b8b8b; margin-top: 16rpx; line-height: 1.7; }

@@ -1,8 +1,9 @@
 <view class="welcome">
-  <view class="w-top">
-    <view class="w-logo">知</view>
+  <!-- 中部：女厨师卡通形象 + 品牌文字居中 -->
+  <view class="w-hero">
+    <image class="w-chef" src="/assets/images/chef-girl.gif" mode="aspectFit" />
     <view class="w-name">知食 · AI健康管家</view>
-    <view class="w-slogan">健康饮食，一句话就办</view>
+    <view class="w-slogan">吃出味道，吃到健康</view>
   </view>
 
   <view wx:if="{{checking}}" class="w-loading">正在准备…</view>

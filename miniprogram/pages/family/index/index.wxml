@@ -5,11 +5,10 @@
       <view class="brand-name">家庭管理</view>
       <view class="brand-sub">邀请家人、共享健康档案与规则</view>
     </view>
-    <view class="ai-flag"><image src="/assets/icons/spark.png" mode="aspectFit" />AI 生成内容</view>
   </view>
 
   <view class="card">
-    <view class="row-between"><view class="h">{{familyInfo.family_name || '我的家'}}</view><text class="tag">{{members.length}} / {{familyInfo.member_limit || 8}} 人</text></view>
+    <view class="row-between"><view class="h">{{familyInfo.family_name || '我的家'}}</view><text class="tag">共 {{members.length}} 人</text></view>
     <view class="divider"></view>
     <view class="h2">家庭 ID</view>
     <view class="row-between fid-row">
@@ -28,12 +27,14 @@
       <view class="meta">有效期至 {{qr.expire_at}} · 刷新后旧码失效</view>
       <view class="qr-btns">
         <button class="btn-ghost" bindtap="copyCode">复制邀请码</button>
-        <button class="btn-green" bindtap="sendInviteQr">发送给微信好友</button>
+        <button class="btn-green" open-type="share" bindtap="onShareTap">发送给微信好友</button>
       </view>
+      <view class="meta">已获积分 {{points.balance || 0}} 分 · 成功邀请 {{points.invited_count || 0}} 人</view>
     </view>
     <view wx:else class="meta">点击「刷新二维码」生成邀请二维码，可发送给家人扫码加入</view>
     <view class="divider"></view>
     <view class="row-between"><view class="h2">家庭初始化自检</view><button class="btn-mini" bindtap="selfCheck">开始自检</button></view>
+    <view class="meta">检查家庭档案、规则集、积分账户与推送订阅是否已就绪</view>
   </view>
 
   <view wx:if="{{joinRequests.length}}" class="card">
@@ -50,16 +51,33 @@
     </view>
   </view>
 
-  <view class="section-title">家庭成员</view>
-  <view wx:for="{{members}}" wx:key="id" class="card row-between">
-    <view class="row">
-      <view class="mini-avatar">{{item.alias ? item.alias.slice(0,1) : '成'}}</view>
-      <view><view class="h2">{{item.alias || '成员'+(index+1)}} <text class="tag">{{item.role || '成员'}}</text></view><view class="meta">{{item.gender || '未填'}} · {{item.birth_year || '----'}}年生</view></view>
+  <view class="section-title">家庭成员<text class="section-count">共 {{members.length}} 人</text></view>
+  <view wx:for="{{members}}" wx:key="id" class="card member-card">
+    <view class="row-between">
+      <view class="row member-main">
+        <image wx:if="{{item.avatar_url}}" class="mini-avatar" src="{{item.avatar_url}}" mode="aspectFill" />
+        <image wx:else class="mini-avatar" src="/assets/icons/avatar-default.png" mode="aspectFit" />
+        <view class="member-info">
+          <view class="h2">{{item.alias || '成员'+(index+1)}}<text wx:if="{{item.is_me}}" class="me-mark">我</text><text class="tag {{item.is_admin ? 'tag-admin' : ''}}">{{item.role_label}}</text></view>
+          <view class="meta">称谓：{{item.relation || '未设置'}} · {{item.age ? item.age + '岁' : '年龄未填'}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="member-acts">
+      <view class="mact" data-id="{{item.id}}" bindtap="editRelation">改称谓</view>
+      <view wx:if="{{item.can_remove}}" class="mact danger" data-id="{{item.id}}" data-name="{{item.alias}}" bindtap="removeMember">移除</view>
     </view>
   </view>
 
-  <view class="card row-between card-tap" bindtap="join"><view class="h2">加入其他家庭</view><view class="arrow">›</view></view>
-  <view class="disclaimer">家庭积分与邀请入口持续完善中</view>
+  <view class="card row-between card-tap" bindtap="join">
+    <view class="join-info">
+      <view class="h2">加入其他家庭</view>
+      <view class="meta">输入对方的家庭 ID（如 JTAB12CD），管理员同意后即可加入</view>
+    </view>
+    <view class="arrow">›</view>
+  </view>
+
+  <view class="card row-between card-tap" bindtap="goPoints"><view class="h2">家庭积分明细</view><view class="arrow">›</view></view>
 
   <!-- 离屏二维码画布：用于本地生成邀请二维码图片 -->
   <canvas type="2d" id="inviteQr" class="qr-canvas"></canvas>

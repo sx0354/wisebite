@@ -8,10 +8,18 @@ export const cloud = tcb.init({ env: ENV_ID });
 export const db = cloud.rdb();
 
 export const now = () => new Date().toISOString();
-export const today = () => now().slice(0, 10);
-export const localDate = (offsetDays = 0) => {
-  const d = new Date(Date.now() + offsetDays * 86400000 - new Date().getTimezoneOffset() * 60000);
-  return d.toISOString().slice(0, 10);
+// 云端函数默认时区可能是 UTC：餐次判断、日期一律按北京时间（UTC+8）计算
+export const beijingDate = (offsetDays = 0) =>
+  new Date(Date.now() + 8 * 3600000 + offsetDays * 86400000).toISOString().slice(0, 10);
+export const today = () => beijingDate(0);
+export const localDate = (offsetDays = 0) => beijingDate(offsetDays);
+export const beijingHour = (date = new Date()) => new Date(date.getTime() + 8 * 3600000).getUTCHours();
+export const mealByClock = (date = new Date()) => {
+  const h = beijingHour(date);
+  if (h >= 5 && h < 10) return { meal: "breakfast", label: "早餐" };
+  if (h >= 10 && h < 15) return { meal: "lunch", label: "午餐" };
+  if (h >= 15 && h < 21) return { meal: "dinner", label: "晚餐" };
+  return { meal: "snack", label: "加餐" };
 };
 export const uuid = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();

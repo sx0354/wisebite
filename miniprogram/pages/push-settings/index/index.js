@@ -8,7 +8,8 @@ Page({
       const r = await api.get("/v1/push-settings");
       this.setData({
         enabled: r.enabled, pushTime: r.push_time, templateId: r.template_id || "",
-        items: r.items || [], quota: (r.items && r.items[0] && r.items[0].subscribed_count) || 0
+        items: r.items || [],
+        quota: r.subscribed_count ?? ((r.items && r.items[0] && r.items[0].subscribed_count) || 0)
       });
       if (r.template_id) {
         const kept = await subscribe.hasAlwaysKeep(r.template_id);
@@ -40,5 +41,12 @@ Page({
       this.setData({ enabled: false });
     }
   },
-  onTime(e) { this.setData({ pushTime: e.detail.value }); api.put("/v1/push-settings", { push_time: e.detail.value }); }
+  async onTime(e) {
+    const t = e.detail.value;
+    try {
+      await api.put("/v1/push-settings", { push_time: t });
+      this.setData({ pushTime: t });
+      wx.showToast({ title: "推送时间已保存" });
+    } catch (err) { wx.showToast({ title: err.message || "保存失败", icon: "none" }); }
+  }
 });
