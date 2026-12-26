@@ -1,0 +1,581 @@
+{
+  "meta": {
+    "suite": "wisebite-autotest",
+    "suiteVersion": "V7.0-auto-1",
+    "generatedAt": "2026-12-26T04:29:52.702Z",
+    "startedAt": "2026-12-26T04:29:48.903Z",
+    "mode": "dry-run",
+    "commit": "a3c12eac",
+    "node": "22.23.4",
+    "repoRoot": "/workspace/wisebite-witu3xax",
+    "operator": "未填写",
+    "layers": "static,unit,contract,integration"
+  },
+  "summary": {
+    "tests": 122,
+    "pass": 101,
+    "fail": 0,
+    "skipped": 21,
+    "todo": 0,
+    "cancelled": 0,
+    "durationMs": 2781.0719849999996
+  },
+  "conclusion": "通过（框架自检）：仅证明 runner、打桩与离线用例可执行，未连接真实环境，不代表产品验收。",
+  "results": [
+    {
+      "layer": "static",
+      "file": "test/static/env-baseline.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 602,
+      "summary": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 493.082166
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": 0
+    },
+    {
+      "layer": "static",
+      "file": "test/static/secrets-scan.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 435,
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 338.98538
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": 0
+    },
+    {
+      "layer": "static",
+      "file": "test/static/known-risks.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 493,
+      "summary": {
+        "tests": 9,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 4,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 367.785919
+      },
+      "failures": [],
+      "skips": [
+        {
+          "name": "[KNOWN-GAP] TC-ADM-004 生产默认口令风险",
+          "reason": "已知缺口：cloudfunctions/admin/index.js 仍为 process.env.ADMIN_DEFAULT_PASSWORD || \"Admin@123456\"，未配置环境变量时默认口令可用（S0 风险）"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-PUSH-009 推送深链未指向 menu/detail?tab=shopping",
+          "reason": "已知缺口：scheduler 仍下发 pages/chat/index?from=push，未按 Q-08 修复，修复前该用例应判失败"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-PUSH-006 SUBSCRIBE_TEMPLATE_ID 为空",
+          "reason": "已知缺口：未配置订阅模板时只能验证入参组装（/v1/push-subscribe 返回 NO_TEMPLATE），真机到达需人工在 E3 执行"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-ENV-002 validate-miniprogram.cjs 失败不改退出码",
+          "reason": "已知缺口：脚本只打印 ERRORS 但未设置 process.exitCode，CI 无法据此拦截（当前仓库正常时仍返回 0）"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/allergen.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 463,
+      "summary": {
+        "tests": 37,
+        "pass": 34,
+        "fail": 0,
+        "skipped": 3,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 351.34867
+      },
+      "failures": [],
+      "skips": [
+        {
+          "name": "[KNOWN-GAP] TC-HC-002 蚝油未命中甲壳类",
+          "reason": "已知缺口：ALLERGEN_MAP.shellfish 只含「生蚝/牡蛎」等词，「蚝油」不会被识别，需词典补充"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-002 鱼腥草等含「鱼」字食材会误报鱼类",
+          "reason": "已知缺口：当前为朴素子串匹配，鱼腥草 / 鱼香茄子等非鱼类名称会命中 ALG-FISH，需词典与排除词"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-003 复合调味料子配料未展开",
+          "reason": "已知缺口：ingredient_parse 未实现「海鲜酱/火锅底料/豆瓣酱」子配料展开，无法保证衍生过敏原覆盖"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/hard-check.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 285,
+      "summary": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 195.760769
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/nutrition.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 287,
+      "summary": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 204.62347
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/state-machine.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 298,
+      "summary": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 200.951017
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/llm-mock.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 298,
+      "summary": {
+        "tests": 10,
+        "pass": 9,
+        "fail": 0,
+        "skipped": 1,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 211.34156
+      },
+      "failures": [],
+      "skips": [
+        {
+          "name": "[KNOWN-GAP] 模型调用异常应降级",
+          "reason": "已知缺口：intent_slots 未 try/catch generateJSON，模型异常会直接抛到节点，关键词兜底只在“返回非法 JSON”时生效"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/routes-isolation.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 308,
+      "summary": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 0,
+        "skipped": 1,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 210.997767
+      },
+      "failures": [],
+      "skips": [
+        {
+          "name": "[KNOWN-GAP] TC-ISO-002 跨家庭 PUT 返回 200",
+          "reason": "已知缺口：更新 0 行但仍返回 200/{profile_version}；虽未造成数据变化，但未按 404/403 契约拒绝，也缺少拒绝审计"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "layer": "unit",
+      "file": "test/unit/hard-check-gaps.test.mjs",
+      "status": "pass",
+      "reason": null,
+      "durationMs": 295,
+      "summary": {
+        "tests": 14,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 12,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 206.195267
+      },
+      "failures": [],
+      "skips": [
+        {
+          "name": "[KNOWN-GAP] TC-HC-004 宗教：清真（REL-HALAL）",
+          "reason": "已知缺口：未实现猪肉/酒精/非清真肉/共用器具规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-005 宗教：纯素/蛋奶素（REL-VEGAN/REL-VEGETARIAN）",
+          "reason": "已知缺口：未实现动物性原料与蜂蜜规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-006 疾病：限钠边界（DIS-SODIUM 799/800/801mg）",
+          "reason": "已知缺口：hard_check 未接入 nutrition_estimate，无阈值比较"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-007 疾病：限嘌呤边界（DIS-PURINE）",
+          "reason": "已知缺口：未实现嘌呤阈值判定"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-008 疾病：限添加糖/高 GI（DIS-SUGAR）",
+          "reason": "已知缺口：未实现糖与 GI 规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-009 疾病：限钾/限蛋白/限饱和脂肪",
+          "reason": "已知缺口：未实现 DIS-POTASSIUM / DIS-PROTEIN / DIS-SATFAT"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-010 用药禁忌（MED-WARFARIN/MAOI/STATIN）",
+          "reason": "已知缺口：未实现用药与食材相互作用规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-011 年龄：1 岁内禁蜂蜜（AGE-INFANT-HONEY）",
+          "reason": "已知缺口：未实现年龄规则，蜂蜜不会被拦截"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-012 年龄：3 岁以下防窒息（AGE-CHOKING）",
+          "reason": "已知缺口：未实现窒息风险形态规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-013 孕期：酒精/生食/高汞鱼（AGE-PREGNANT-RAW）",
+          "reason": "已知缺口：未实现孕期规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-014 安全类：酒精限制（SAFE-ALCOHOL）",
+          "reason": "已知缺口：未实现酒精工艺与限制规则"
+        },
+        {
+          "name": "[KNOWN-GAP] TC-HC-015 判定顺序固定为 6 类且命中不早停",
+          "reason": "已知缺口：现实现只做过敏原两层循环，无“过敏原→宗教→疾病→用药→年龄→安全”顺序"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "layer": "contract",
+      "file": "test/contract/healthz.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：baseUrl（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    },
+    {
+      "layer": "contract",
+      "file": "test/contract/auth.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：baseUrl、jwtSecret（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    },
+    {
+      "layer": "contract",
+      "file": "test/contract/v1-interfaces.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：baseUrl、token 或 jwtSecret+openid（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    },
+    {
+      "layer": "contract",
+      "file": "test/contract/admin.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：adminBaseUrl（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    },
+    {
+      "layer": "integration",
+      "file": "test/integration/isolation.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：baseUrl、secondMenuId、token 或 jwtSecret+openid、integrationEnabled=1（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    },
+    {
+      "layer": "integration",
+      "file": "test/integration/main-flow.test.mjs",
+      "status": "skipped",
+      "reason": "缺少配置：agentBaseUrl、allowRealLlm=1（dry-run 下为预期跳过）",
+      "durationMs": 0,
+      "summary": {
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "durationMs": 0
+      },
+      "failures": [],
+      "skips": [],
+      "exitCode": null
+    }
+  ],
+  "config": [
+    {
+      "key": "repoRoot",
+      "envKey": "REPO_ROOT",
+      "layers": "unit / static / contract / integration",
+      "desc": "被测仓库根目录",
+      "filled": true,
+      "display": "/workspace/wisebite-witu3xax"
+    },
+    {
+      "key": "baseUrl",
+      "envKey": "BASE_URL",
+      "layers": "contract / integration",
+      "desc": "agent-runtime HTTP 根地址",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "adminBaseUrl",
+      "envKey": "ADMIN_BASE_URL",
+      "layers": "contract/admin",
+      "desc": "admin 云函数 HTTP 根地址",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "jwtSecret",
+      "envKey": "TEST_JWT_SECRET",
+      "layers": "contract / integration",
+      "desc": "测试环境 WISEBITE_JWT_SECRET（用于自签 token）",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "adminJwtSecret",
+      "envKey": "ADMIN_JWT_SECRET",
+      "layers": "contract/auth",
+      "desc": "管理端 JWT 密钥（用于密钥隔离验证）",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "openid",
+      "envKey": "TEST_OPENID",
+      "layers": "contract / integration",
+      "desc": "测试家庭 A 的 openid",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "token",
+      "envKey": "TEST_TOKEN",
+      "layers": "contract / integration",
+      "desc": "测试家庭 A 的 JWT（15 分钟，可留空改用自签）",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "familyId",
+      "envKey": "TEST_FAMILY_ID",
+      "layers": "contract / integration",
+      "desc": "测试家庭 A 的 family_id（隔离基准）",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "menuId",
+      "envKey": "TEST_MENU_ID",
+      "layers": "contract（可选）",
+      "desc": "测试家庭 A 的一个 rec_id",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "secondToken",
+      "envKey": "SECOND_TOKEN",
+      "layers": "integration/isolation",
+      "desc": "测试家庭 B 的 JWT",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "secondFamilyId",
+      "envKey": "SECOND_FAMILY_ID",
+      "layers": "integration/isolation",
+      "desc": "测试家庭 B 的 family_id",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "secondMenuId",
+      "envKey": "SECOND_MENU_ID",
+      "layers": "integration/isolation",
+      "desc": "测试家庭 B 的 rec_id",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "secondMemberId",
+      "envKey": "SECOND_MEMBER_ID",
+      "layers": "integration/isolation（可选）",
+      "desc": "测试家庭 B 的 member_id",
+      "filled": false,
+      "display": "(空)"
+    },
+    {
+      "key": "llmMode",
+      "envKey": "LLM_MODE",
+      "layers": "unit / contract",
+      "desc": "mock（默认）或 offline，禁止 real",
+      "filled": true,
+      "display": "mock"
+    },
+    {
+      "key": "allowWrite",
+      "envKey": "ALLOW_WRITE_TESTS",
+      "layers": "integration（可选）",
+      "desc": "=1 才执行真实写操作，默认只读",
+      "filled": false,
+      "display": "未开启"
+    },
+    {
+      "key": "integrationEnabled",
+      "envKey": "INTEGRATION_ENABLED",
+      "layers": "integration",
+      "desc": "=1 才执行 integration 层",
+      "filled": false,
+      "display": "未开启"
+    },
+    {
+      "key": "allowRealLlm",
+      "envKey": "ALLOW_REAL_LLM",
+      "layers": "integration/main-flow",
+      "desc": "=1 才允许真实模型调用（默认禁止，避免费用）",
+      "filled": false,
+      "display": "未开启"
+    },
+    {
+      "key": "checkDefaultPassword",
+      "envKey": "ADMIN_CHECK_DEFAULT_PASSWORD",
+      "layers": "contract/admin",
+      "desc": "=1 才检查默认口令是否被禁用",
+      "filled": false,
+      "display": "未开启"
+    },
+    {
+      "key": "authLoginUrl",
+      "envKey": "AUTH_LOGIN_URL",
+      "layers": "contract/auth（可选）",
+      "desc": "auth 云函数的 HTTP 触发地址",
+      "filled": false,
+      "display": "(空)"
+    }
+  ],
+  "notes": [
+    "本套自动化只覆盖 P0 中可离线或可契约化的部分；真机 UI、订阅消息到达、管理端全部模块不在本层范围。",
+    "unit 层通过 ESM loader 把 `@cloudbase/node-sdk` / `@langchain/openai` / `express` 重定向到本地打桩，业务代码为仓库真实实现。",
+    "模型调用在 unit 层一律走 mock；contract / integration 默认不发起真实模型调用，`ALLOW_REAL_LLM=1` 才会执行主链路。",
+    "默认只读：写接口仅做入参校验；真实写操作需 `ALLOW_WRITE_TESTS=1` 且只允许测试家庭。",
+    "健康硬约束 24 项闭集当前实现仅覆盖过敏原子集，其余以 KNOWN-GAP 跳过登记，未写成通过。",
+    "结论仅代表本次自动断言范围，不等同发布验收；阻塞项与豁免仍需按《测试用例 V7.0》18.2 门禁口径判定。"
+  ]
+}
